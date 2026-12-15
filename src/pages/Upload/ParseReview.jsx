@@ -527,7 +527,7 @@ const RawTextPreview = ({ rawText, pageImages = [], images = [], onAddFromSelect
                         onClick={() => setPreviewMode('image')}
                         className={`px-3 py-1.5 text-sm font-medium rounded-lg transition-all duration-150 cursor-pointer
                             ${effectiveMode === 'image'
-                                ? 'bg-[#768294] text-white'
+                                ? 'bg-[#c9a96a] text-[#10162b]'
                                 : 'text-gray-600 hover:bg-gray-200'}`}
                     >
                         图片预览（{previewImages.length} 张）
@@ -536,7 +536,7 @@ const RawTextPreview = ({ rawText, pageImages = [], images = [], onAddFromSelect
                         onClick={() => setPreviewMode('text')}
                         className={`px-3 py-1.5 text-sm font-medium rounded-lg transition-all duration-150 cursor-pointer
                             ${effectiveMode === 'text'
-                                ? 'bg-[#768294] text-white'
+                                ? 'bg-[#c9a96a] text-[#10162b]'
                                 : 'text-gray-600 hover:bg-gray-200'}`}
                     >
                         文本预览
@@ -560,7 +560,7 @@ const RawTextPreview = ({ rawText, pageImages = [], images = [], onAddFromSelect
                                     loading="lazy"
                                 />
                                 <span className="absolute top-2 right-2 px-2 py-0.5 text-xs font-mono
-                                    bg-black/50 text-white rounded backdrop-blur-sm">
+                                    bg-black/50 text-[#f6ecd4] rounded backdrop-blur-sm">
                                     {img.label}
                                 </span>
                             </div>
@@ -593,8 +593,8 @@ const RawTextPreview = ({ rawText, pageImages = [], images = [], onAddFromSelect
                     <button
                         onClick={handleAddQuestion}
                         className="flex items-center gap-1.5 px-3 py-1.5 text-sm font-medium
-                                   bg-[#768294] text-white rounded-lg shadow-lg
-                                   hover:bg-[#40526a] transition-all duration-200 cursor-pointer
+                                   bg-[#c9a96a] text-[#10162b] rounded-lg shadow-lg
+                                   hover:bg-[#d8bc82] transition-all duration-200 cursor-pointer
                                    whitespace-nowrap pointer-events-auto"
                         title="将选中文本作为新题目添加"
                     >

@@ -714,7 +714,11 @@ const QuestionBank = () => {
               按文档管理题库，支持搜索、编辑、手动添加和 AI 出题
             </p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <Button variant="secondary" onClick={() => navigate('/upload')}>
+              <Upload size={16} strokeWidth={1.8} />
+              上传资料
+            </Button>
             <Button variant="secondary" onClick={handleGoToQuiz}>
               <BookOpen size={16} strokeWidth={1.8} />
               刷当前题库
@@ -1066,7 +1070,9 @@ const QuestionBank = () => {
                               Answer
                             </span>
                             <span className="text-gray-700">
-                              {q.type === 'truefalse' ? (q.answer === 'true' ? '正确' : '错误') : q.answer}
+                              {q.type === 'truefalse'
+                                ? (q.answer === 'true' ? '正确' : '错误')
+                                : <MathRenderer text={String(q.answer ?? '')} />}
                             </span>
                           </div>
                           {q.explanation && (

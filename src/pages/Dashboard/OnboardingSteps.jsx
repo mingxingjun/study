@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { Upload, Sparkles, BookOpen, ArrowRight } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
+import SectionTitle from '../../components/ui/SectionTitle';
 
 /**
  * 首次使用三步引导 - 大号衬线编号 + 编辑式排版
@@ -36,14 +37,7 @@ const OnboardingSteps = () => {
 
   return (
     <div>
-      <div className="mb-5 flex items-center gap-3">
-        <span className="h-2.5 w-2.5 shrink-0 bg-accent" />
-        <h2 className="font-serif text-[22px] leading-none text-primary">三步开始</h2>
-        <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-gray-400">
-          Get Started
-        </span>
-        <span className="ml-2 h-px flex-1 bg-primary/15" />
-      </div>
+      <SectionTitle title="三步开始" subtitle="Get Started" />
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
         {steps.map((step, idx) => {
@@ -55,12 +49,12 @@ const OnboardingSteps = () => {
               elevated
             >
               {/* 大号展示编号 - 装饰性背景元素 */}
-              <span className="pointer-events-none absolute -right-2 -top-3 font-serif text-7xl tabular-nums text-gray-200 transition-colors duration-200 group-hover:text-accent/25">
+              <span className="pointer-events-none absolute -right-2 -top-4 font-serif text-7xl tabular-nums text-accent/15 transition-colors duration-200 group-hover:text-accent/30">
                 {step.index}
               </span>
 
               <div className="relative">
-                <div className="mb-5 flex h-10 w-10 items-center justify-center border-2 border-accent/25 bg-accent/10">
+                <div className="mb-5 flex h-10 w-10 items-center justify-center rounded-full border border-accent/35 bg-accent/10">
                   <Icon className="h-4 w-4 text-accent-dark" strokeWidth={2} />
                 </div>
 

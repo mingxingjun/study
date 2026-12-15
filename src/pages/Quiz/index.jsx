@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Upload, ArrowRight, ListOrdered, Shuffle, Filter, Check } from 'lucide-react';
 import { useStudyContext } from '../../context/StudyContext';
@@ -86,9 +86,9 @@ const Quiz = () => {
 
   // 当前题库实际存在的题型（没有的题型不显示）
   const presentTypes = useMemo(() => {
-    const types = new Set(baseQuestions.map(q => q.type || 'single'));
+    const types = new Set(availableQuestions.map(q => q.type || 'single'));
     return Array.from(types).filter(t => TYPE_CONFIG[t]).sort();
-  }, [baseQuestions]);
+  }, [availableQuestions]);
 
   // 刷题模式：sequential 顺序 / random 随机 / type 按题型
   const [quizMode, setQuizMode] = useState(() => {
@@ -174,16 +174,14 @@ const Quiz = () => {
     clearHistory();
   }, [baseQuestions, quizMode, selectedType, clearHistory]);
 
+  // 仅在题库/模式/题型/跳过设置真正变化时重新初始化；
+  // 答题会更新 answerRecords（进而改变 baseQuestions / initQuiz 的身份），
+  // 不能用 initQuiz 作为依赖，否则答完一题就会重置整个练习会话。
+  const initQuizRef = useRef(initQuiz);
+  initQuizRef.current = initQuiz;
   useEffect(() => {
-    initQuiz();
-  }, [initQuiz]);
-
-  // 模式、题型或跳过设置改变时重新初始化
-  useEffect(() => {
-    if (isInitialized) {
-      initQuiz();
-    }
-  }, [quizMode, selectedType, skipMastered, isInitialized, initQuiz]);
+    initQuizRef.current();
+  }, [availableQuestions, quizMode, selectedType, skipMastered]);
 
   useEffect(() => {
     if (isInitialized && quizQuestions.length > 0 && currentIndex < quizQuestions.length && !showResult && !isCompleted) {

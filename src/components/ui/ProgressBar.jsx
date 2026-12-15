@@ -1,10 +1,10 @@
 /**
- * 进度条组件 — "SIGNAL" 设计系统
- * 直角轨道 + 深蓝/雾蓝填充
+ * 进度条组件 — "银夜书页" 设计系统
+ * 深色轨道 + 古金填充
  * @param {Object} props
  * @param {number} [props.value=0] - 当前进度值 (0-100)
  * @param {number} [props.max=100] - 最大值
- * @param {string} [props.color='#0d2349'] - 进度条颜色
+ * @param {string} [props.color='#c9a96a'] - 进度条颜色
  * @param {string} [props.className] - 额外的 CSS 类名
  * @param {boolean} [props.showLabel=false] - 是否显示百分比标签
  * @param {string} [props.size='md'] - 进度条大小 (sm/md/lg)
@@ -13,7 +13,7 @@
 const ProgressBar = ({
   value = 0,
   max = 100,
-  color = '#0d2349',
+  color = '#c9a96a',
   className = '',
   showLabel = false,
   size = 'md',
@@ -29,9 +29,9 @@ const ProgressBar = ({
 
   return (
     <div className={`w-full ${className}`}>
-      <div className={`w-full overflow-hidden rounded-none bg-gray-100 ${sizes[size]}`}>
+      <div className={`w-full overflow-hidden rounded-full bg-gray-200 ${sizes[size]}`}>
         <div
-          className={`bar-fill h-full rounded-none ${animated ? '' : 'transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]'}`}
+          className={`bar-fill h-full rounded-full ${animated ? '' : 'transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]'}`}
           style={{
             width: `${percentage}%`,
             backgroundColor: color

@@ -63,8 +63,11 @@ const AgentChatStream = ({ agents }) => {
   }
 
   return (
-    <div className="bg-white border border-gray-200 rounded-2xl p-6 sm:p-8">
-      <h3 className="text-sm font-semibold text-gray-700 mb-5">AI 助手消息</h3>
+    <div className="paper-card p-6 sm:p-8">
+      <h3 className="mb-5 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.22em] text-gray-500">
+        <span className="h-1 w-1 bg-accent" />
+        AI 助手消息
+      </h3>
       <div ref={scrollRef} className="space-y-4 max-h-80 overflow-y-auto">
         {uniqueMessages.map((msg, index) => (
           <AgentMessage

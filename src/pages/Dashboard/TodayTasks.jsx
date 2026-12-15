@@ -13,7 +13,7 @@ const TodayTasks = ({ todayTasks, hasMaterials }) => {
     return (
       <Card className="card-hover p-6" elevated>
         <div className="py-12 text-center">
-          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center border border-dashed border-primary/25 bg-gray-50">
+          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full border border-dashed border-accent/45 bg-accent/[0.06]">
             <Upload className="h-6 w-6 text-gray-400" strokeWidth={1.8} />
           </div>
           <h3 className="mb-2 font-serif text-xl text-primary">
@@ -35,7 +35,7 @@ const TodayTasks = ({ todayTasks, hasMaterials }) => {
     return (
       <Card className="card-hover p-6" elevated>
         <div className="py-12 text-center">
-          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center bg-primary">
+          <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full border border-primary bg-primary">
             <Play className="h-6 w-6 text-accent" strokeWidth={2} />
           </div>
           <h3 className="mb-2 font-serif text-xl text-primary">
@@ -75,10 +75,10 @@ const TodayTasks = ({ todayTasks, hasMaterials }) => {
           return (
             <div
               key={task.id}
-              className="flex items-center gap-4 border border-primary/12 bg-gray-50/60 p-4 transition-colors duration-150 hover:border-primary/40 hover:bg-white"
+              className="flex items-center gap-4 border border-primary/10 bg-[#131a30] p-4 transition-colors duration-150 hover:border-accent/60 hover:bg-[#1a2238]"
             >
               <span
-                className="font-serif text-lg text-gray-300 tabular-nums w-6 flex-shrink-0"
+                className="w-6 flex-shrink-0 font-serif text-lg text-accent/45 tabular-nums"
                 style={{ fontWeight: 400, letterSpacing: '-0.04em', lineHeight: 1 }}
               >
                 {String(idx + 1).padStart(2, '0')}
@@ -91,7 +91,7 @@ const TodayTasks = ({ todayTasks, hasMaterials }) => {
               </div>
 
               <div className="w-28 flex-shrink-0">
-                <div className="h-1.5 w-full overflow-hidden bg-gray-200/70">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-gray-200/70">
                   <div
                     className={`bar-fill h-full transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
                       isDone ? 'bg-accent' : 'bg-primary'

@@ -7,8 +7,8 @@ import { useEffect, useRef, useState, useId } from 'react';
 import JXG from 'jsxgraph';
 import 'jsxgraph/distrib/jsxgraph.css';
 
-/** 默认颜色 - 黑白金极简设计系统 */
-const DEFAULT_COLORS = ['#0d2349', '#768294', '#4f6076', '#5f7084', '#30435b'];
+/** 默认颜色 - 夜读金/象牙/冷蓝配色 */
+const DEFAULT_COLORS = ['#e6c37a', '#9fb4c8', '#e9e2d0', '#c9a96a', '#8fb6a8'];
 
 /** 需要映射到 Math 命名空间的数学函数 */
 const MATH_FUNCTIONS = [
@@ -77,12 +77,12 @@ const initBoard = (boardId, xMin, xMax, yMin, yMax) => {
         keepaspectratio: false,
         defaultAxes: {
             x: {
-                strokeColor: '#0d2349',
-                ticks: { strokeColor: '#5f7084', majorHeight: 6, minorHeight: 3 }
+                strokeColor: '#d9d2c0',
+                ticks: { strokeColor: '#7e84a0', majorHeight: 6, minorHeight: 3 }
             },
             y: {
-                strokeColor: '#0d2349',
-                ticks: { strokeColor: '#5f7084', majorHeight: 6, minorHeight: 3 }
+                strokeColor: '#d9d2c0',
+                ticks: { strokeColor: '#7e84a0', majorHeight: 6, minorHeight: 3 }
             }
         },
         grid: false
@@ -196,7 +196,7 @@ const ParameterSlider = ({ param, value, onChange }) => {
                 step={param.step}
                 value={displayValue}
                 onChange={(e) => onChange(param.name, parseFloat(e.target.value))}
-                className="w-full h-1.5 bg-gray-100 rounded-full appearance-none cursor-pointer accent-[#0d2349]"
+                className="w-full h-1.5 bg-gray-100 rounded-full appearance-none cursor-pointer accent-[#c9a96a]"
             />
         </div>
     );

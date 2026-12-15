@@ -152,7 +152,7 @@ const AgentMessage = ({ agent, message, isTyping = false, className = '' }) => {
         <div className={`flex items-start gap-3 animate-fade-in ${className}`}>
             <AgentAvatar agent={agent} size="sm" className="flex-shrink-0 mt-0.5" />
             <div
-                className="max-w-[80%] border-2 border-primary border-l-[6px] bg-white px-4 py-3"
+                className="max-w-[80%] rounded-[2px] border border-[#2f3855] border-l-[3px] bg-[#151b30] px-4 py-3 shadow-[0_10px_24px_-22px_rgba(0,0,0,0.5)]"
                 style={{ borderLeftColor: color }}
             >
                 {isTyping ? (

@@ -12,7 +12,7 @@ const METHOD_LABELS = {
 
 /** JSON 修复记录类型对应的颜色方案 */
 const REPAIR_TYPE_CONFIG = {
-    sanitize: { bg: 'bg-blue-50', text: 'text-blue-700', label: '修复' },
+    sanitize: { bg: 'bg-accent/10', text: 'text-accent-dark', label: '修复' },
     truncation: { bg: 'bg-yellow-50', text: 'text-yellow-700', label: '截断修复' }
 };
 
@@ -162,7 +162,7 @@ const ParseLog = ({ parseLog, onClose }) => {
                                     <ProgressBar
                                         value={ruleStats.successCount}
                                         max={ruleStats.totalCount}
-                                        color="#2f6b5f"
+                                        color="#72c3a3"
                                         size="md"
                                     />
                                 </div>

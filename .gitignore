@@ -36,3 +36,6 @@ dist-ssr
 design-system
 docs
 资料/
+_corpus/
+.tmp/
+.dsh-meow/

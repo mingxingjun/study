@@ -20,11 +20,11 @@ const AgentAvatar = ({ agent, size = 'md', className = '' }) => {
   const { avatarEmoji, role, status = 'idle' } = agent;
   // 统一使用新配色，避免旧本地数据里的历史颜色残留
   const roleColors = {
-    quizMaster: '#0d2349',
-    explainer: '#40526a',
-    supervisor: '#30435b'
+    quizMaster: '#e6c37a',
+    explainer: '#8ea9c9',
+    supervisor: '#8fb6a8'
   };
-  const color = roleColors[role] || agent.color || '#0d2349';
+  const color = roleColors[role] || agent.color || '#e6c37a';
   const reducedMotion = useReducedMotion();
   const avatarRef = useRef(null);
 
@@ -113,7 +113,7 @@ const AgentAvatar = ({ agent, size = 'md', className = '' }) => {
       default:
         return {
           ...base,
-          borderColor: '#bdcddc'
+          borderColor: '#3a4566'
         };
     }
   };
@@ -131,7 +131,7 @@ const AgentAvatar = ({ agent, size = 'md', className = '' }) => {
         />
         <div
           className={`${config.container} rounded-full flex items-center justify-center bg-white z-10 ${config.text}`}
-          style={{ border: '2px solid #bdcddc' }}
+          style={{ border: '2px solid #3a4566' }}
         >
           {renderContent()}
         </div>

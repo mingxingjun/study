@@ -7,9 +7,9 @@ import { useMemo } from 'react';
 
 // ===== 设计系统色板 =====
 const COLORS = {
-    PRIMARY: '#0d2349',
-    GRID: '#bdcddc',
-    AXIS_LABEL: '#666'
+    PRIMARY: '#e6c37a',
+    GRID: '#2c3554',
+    AXIS_LABEL: '#9a9db5'
 };
 
 // ===== 画布与布局常量 =====

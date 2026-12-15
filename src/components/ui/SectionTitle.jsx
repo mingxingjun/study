@@ -1,6 +1,6 @@
 /**
- * 区块标题 — "SIGNAL" 设计系统统一版式
- * 信号橙定位块 + 超粗中文标题 + mono 英文副标 + 墨线延伸
+ * 区块标题 — "银夜书页" 设计系统统一版式
+ * 古金菱形定位 + 宋体标题 + Cormorant 拉丁副标 + 金色渐隐细线
  * @param {Object} props
  * @param {string} props.title - 中文标题
  * @param {string} [props.subtitle] - 英文副标
@@ -10,17 +10,19 @@
  */
 const SectionTitle = ({ title, subtitle, action, count, className = '' }) => (
   <div className={`section-title mb-5 flex flex-wrap items-center gap-3 ${className}`}>
-    <span className="section-square h-2.5 w-2.5 shrink-0 bg-primary" />
-    <h2 className="font-serif text-[22px] leading-none text-primary">{title}</h2>
+    <span className="section-square h-2 w-2 shrink-0 rotate-45 border border-accent bg-accent/25" />
+    <h2 className="font-serif text-[22px] font-bold leading-none tracking-[0.08em] text-primary">
+      {title}
+    </h2>
     {subtitle && (
-      <span className="font-mono text-[10px] uppercase tracking-[0.22em] text-gray-400">
+      <span className="font-display text-[12px] font-semibold uppercase tracking-[0.26em] text-accent-dark/85">
         {subtitle}
       </span>
     )}
     {count !== undefined && (
       <span className="font-mono text-[11px] tabular-nums text-accent-dark">{count}</span>
     )}
-    <span className="section-rule ml-1 h-px flex-1 bg-primary/15" />
+    <span className="section-rule ml-1 h-px flex-1 bg-gradient-to-r from-accent/50 via-primary/20 to-transparent" />
     {action && <div className="shrink-0">{action}</div>}
   </div>
 );

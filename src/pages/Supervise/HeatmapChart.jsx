@@ -2,14 +2,14 @@ import { useState, useMemo } from 'react';
 import { Calendar } from 'lucide-react';
 import { formatDate } from '../../utils/date';
 
-// 深海蓝热力色阶（与设计系统一致）
+// 夜读金阶热力色阶（深夜底 → 古金 → 亮金，越亮代表学得越多）
 const COLORS = [
-  '#e9f0f6', // 无学习
-  '#d5e1ec', // 少量
-  '#bdcddc', // 较少
-  '#93a6ba', // 中等
-  '#768294', // 较多
-  '#0d2349'  // 大量
+  '#141a2e', // 无学习
+  '#3a3420', // 少量
+  '#5c4a26', // 较少
+  '#8a6f3a', // 中等
+  '#b8944f', // 较多
+  '#ecd39a'  // 大量
 ];
 
 const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
@@ -103,7 +103,7 @@ const HeatmapChart = ({ dailyRecords = {} }) => {
     <div className="overflow-x-auto">
       {!hasData && (
         <div className="border border-dashed border-primary/25 bg-warm-50/60 p-12 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center border border-primary/15 bg-white">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-dashed border-accent/45 bg-accent/[0.06]">
             <Calendar size={22} className="text-gray-400" strokeWidth={1.5} />
           </div>
           <p className="mb-1.5 font-serif text-base text-gray-700">

@@ -4,11 +4,11 @@
  */
 
 // 设计系统常量 - Refined Editorial Minimalism（黑白金极简）
-const STROKE_COLOR = '#0d2349';
+const STROKE_COLOR = '#e9e2d0';
 const STROKE_WIDTH = '1.5';
-const TEXT_COLOR = '#0d2349';
-const VALUE_COLOR = '#666';
-const WIRE_COLOR = '#0d2349';
+const TEXT_COLOR = '#e9e2d0';
+const VALUE_COLOR = '#9a9db5';
+const WIRE_COLOR = '#e6c37a';
 
 // 元件端点偏移量（相对元件中心，旋转前坐标）
 // 每种元件类型定义其端点相对中心的位置
@@ -88,7 +88,7 @@ const renderInductor = () => (
 /** 绘制电压源（圆圈内含 +/-） */
 const renderVoltageSource = () => (
     <>
-        <circle cx={0} cy={0} r={20} stroke={STROKE_COLOR} strokeWidth={STROKE_WIDTH} fill="white" />
+        <circle cx={0} cy={0} r={20} stroke={STROKE_COLOR} strokeWidth={STROKE_WIDTH} fill="#121a30" />
         {/* + 符号 */}
         <line x1={-4} y1={-7} x2={4} y2={-7} stroke={STROKE_COLOR} strokeWidth={STROKE_WIDTH} />
         <line x1={0} y1={-11} x2={0} y2={-3} stroke={STROKE_COLOR} strokeWidth={STROKE_WIDTH} />
@@ -100,7 +100,7 @@ const renderVoltageSource = () => (
 /** 绘制电流源（圆圈内含箭头） */
 const renderCurrentSource = () => (
     <>
-        <circle cx={0} cy={0} r={20} stroke={STROKE_COLOR} strokeWidth={STROKE_WIDTH} fill="white" />
+        <circle cx={0} cy={0} r={20} stroke={STROKE_COLOR} strokeWidth={STROKE_WIDTH} fill="#121a30" />
         {/* 箭头主体 */}
         <line x1={0} y1={8} x2={0} y2={-8} stroke={STROKE_COLOR} strokeWidth={STROKE_WIDTH} />
         {/* 箭头头部 */}
@@ -127,7 +127,7 @@ const renderNode = () => (
 /** 绘制未知元件（带问号的小方块） */
 const renderUnknown = () => (
     <>
-        <rect x={-10} y={-10} width={20} height={20} stroke={STROKE_COLOR} strokeWidth={STROKE_WIDTH} fill="white" />
+        <rect x={-10} y={-10} width={20} height={20} stroke={STROKE_COLOR} strokeWidth={STROKE_WIDTH} fill="#121a30" />
         <text x={0} y={5} textAnchor="middle" fontSize={14} fill={STROKE_COLOR}>?</text>
     </>
 );

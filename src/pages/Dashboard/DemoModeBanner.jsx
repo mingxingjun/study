@@ -37,9 +37,9 @@ const DemoModeBanner = () => {
   };
 
   return (
-    <Card className="stripe-panel relative overflow-hidden border-accent/30 bg-[#eaf1f7] p-5 sm:p-6" elevated>
+    <Card className="stripe-panel paper-tint-amber relative overflow-hidden p-5 sm:p-6" elevated>
       <div className="relative flex items-start gap-4">
-        <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center border-2 border-primary bg-primary">
+        <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full border border-primary bg-primary">
           <Cpu className="h-5 w-5 text-accent-light" strokeWidth={2} />
         </div>
         <div className="min-w-0 flex-1">
@@ -75,7 +75,7 @@ const DemoModeBanner = () => {
         <button
           type="button"
           onClick={handleDismiss}
-          className="text-gray-400 hover:text-gray-600 transition-colors cursor-pointer p-1"
+          className="cursor-pointer rounded-full p-1 text-gray-400 transition-colors hover:bg-primary/5 hover:text-primary"
           aria-label="关闭提示"
         >
           <X size={16} />

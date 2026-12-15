@@ -80,15 +80,12 @@ const QuizSummary = ({
 
   return (
     <Card className="p-8 sm:p-12 card-hover" elevated>
-      {/* 标题区 - mono 标签 + 衬线大字 + 金色句点 */}
+      {/* 页面层已有「练习结果」标题，这里只保留 mono 标签与说明，避免重复大标题 */}
       <div className="mb-10 stagger-1">
         <p className="text-[11px] font-mono text-gray-400 uppercase tracking-[0.25em] mb-3">
-          Quiz Completed · 练习结果
+          Quiz Completed · 本轮小结
         </p>
-        <h1 className="text-4xl md:text-5xl text-primary" style={{ fontWeight: 400, lineHeight: 1.1, letterSpacing: '-0.035em' }}>
-          练习完成<span className="text-accent-dark">.</span>
-        </h1>
-        <p className="mt-3 text-sm text-gray-500">本次练习的表现如下</p>
+        <p className="text-sm text-gray-500">本次练习的表现如下</p>
       </div>
 
       {/* 环形正确率 - 衬线大数字 + 金色描边（数字与圆环同步滚动） */}
@@ -99,7 +96,7 @@ const QuizSummary = ({
             cy="80"
             r={radius}
             fill="none"
-            stroke="#e2eaf2"
+            stroke="#232d4a"
             strokeWidth="6"
           />
           <circle
@@ -107,7 +104,7 @@ const QuizSummary = ({
             cy="80"
             r={radius}
             fill="none"
-            stroke="#0d2349"
+            stroke="#c9a96a"
             strokeWidth="6"
             strokeLinecap="round"
             strokeDasharray={circumference}
@@ -142,7 +139,7 @@ const QuizSummary = ({
           label="正确数"
           value={correctCount}
           valueClass="text-accent"
-          bgClass="bg-primary"
+          bgClass="bg-[#1a2138]"
         />
         <div className="p-6 bg-white text-center">
           <div className="flex items-center justify-center gap-2 text-gray-400 mb-3">

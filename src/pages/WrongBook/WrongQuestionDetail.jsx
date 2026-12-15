@@ -533,7 +533,7 @@ const WrongQuestionDetail = ({
                 >
                   <span className="font-mono text-sm mr-3 flex-shrink-0 font-medium">{letter}.</span>
                   <span className="flex-1 text-sm leading-relaxed">
-                    <MathRenderer text={option} />
+                    <MathRenderer text={String(option).replace(/^[A-F][.、:：]\s*/, '')} />
                   </span>
                   {badge}
                 </div>
@@ -663,7 +663,7 @@ const WrongQuestionDetail = ({
                             <div className="space-y-1.5 mb-3 pl-3 border-l border-gray-200">
                               {aiAnalysis.similarQuestion.options.map((opt, i) => (
                                 <div key={i} className="text-xs text-gray-600 font-mono">
-                                  <MathRenderer text={String.fromCharCode(65 + i) + '. ' + opt} />
+                                  <MathRenderer text={String.fromCharCode(65 + i) + '. ' + String(opt).replace(/^[A-F][.、:：]\s*/, '')} />
                                 </div>
                               ))}
                             </div>

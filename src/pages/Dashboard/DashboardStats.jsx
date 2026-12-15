@@ -4,7 +4,7 @@ import ProgressBar from '../../components/ui/ProgressBar';
 import useCountUp from '../../hooks/useCountUp';
 
 /**
- * 圆环进度组件 - 深蓝描边
+ * 圆环进度组件 - 午夜蓝描边 / 暖纸轨道
  * @param {Object} props
  * @param {number} props.value - 当前数值（已由外部动画驱动，逐帧更新）
  * @param {number} [props.size=56] - 圆环尺寸
@@ -26,7 +26,7 @@ const CircularProgress = ({ value, size = 56, strokeWidth = 4 }) => {
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="#e2eaf2"
+          stroke="#232d4a"
           strokeWidth={strokeWidth}
         />
         <circle
@@ -34,7 +34,7 @@ const CircularProgress = ({ value, size = 56, strokeWidth = 4 }) => {
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="#0d2349"
+          stroke="#c9a96a"
           strokeWidth={strokeWidth}
           strokeDasharray={circumference}
           strokeDashoffset={offset}
@@ -67,12 +67,12 @@ const StatCard = ({ item, index }) => {
       {/* 卡片顶部 - mono 编号 + 图标 */}
       <div className="mb-6 flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-7 w-7 items-center justify-center border border-primary/15 bg-gray-50">
+          <div className="flex h-7 w-7 items-center justify-center rounded-full border border-accent/30 bg-accent/10 text-accent-dark">
             {item.icon}
           </div>
           <h3 className="text-xs font-medium text-gray-500">{item.title}</h3>
         </div>
-        <span className="font-mono text-[10px] tabular-nums tracking-wider text-gray-300">
+        <span className="font-mono text-[10px] tabular-nums tracking-wider text-accent/45">
           {String(index + 1).padStart(2, '0')}
         </span>
       </div>
@@ -90,7 +90,7 @@ const StatCard = ({ item, index }) => {
           </div>
 
           <div className="mb-1.5 flex items-center gap-1.5">
-            <span className="h-1 w-1 bg-accent" />
+            <span className="h-1 w-1 rotate-45 bg-accent" />
             <span className="text-[11px] text-gray-500">{item.label}</span>
           </div>
 
@@ -106,7 +106,7 @@ const StatCard = ({ item, index }) => {
         )}
         {item.visualType === 'bar' && (
           <div className="flex-shrink-0 w-full max-w-[120px]">
-            <ProgressBar value={animatedValue} size="md" color="#0d2349" animated />
+            <ProgressBar value={animatedValue} size="md" color="#c9a96a" animated />
           </div>
         )}
       </div>
@@ -115,7 +115,7 @@ const StatCard = ({ item, index }) => {
 };
 
 /**
- * 仪表盘统计卡片组 - Refined Editorial
+ * 仪表盘统计卡片组 - 银夜书页
  */
 const DashboardStats = ({ stats, questionsCount = 0 }) => {
   const accuracy = stats.totalQuestions > 0
@@ -126,7 +126,7 @@ const DashboardStats = ({ stats, questionsCount = 0 }) => {
 
   const items = [
     {
-      icon: <TrendingUp className="w-4 h-4 text-gray-600" strokeWidth={2} />,
+      icon: <TrendingUp className="w-3.5 h-3.5" strokeWidth={2} />,
       title: '正确率',
       value: accuracy,
       unit: '%',
@@ -135,7 +135,7 @@ const DashboardStats = ({ stats, questionsCount = 0 }) => {
       visualType: 'circular'
     },
     {
-      icon: <Clock className="w-4 h-4 text-gray-600" strokeWidth={2} />,
+      icon: <Clock className="w-3.5 h-3.5" strokeWidth={2} />,
       title: '今日时长',
       value: studyTime,
       unit: '分钟',
@@ -144,7 +144,7 @@ const DashboardStats = ({ stats, questionsCount = 0 }) => {
       visualType: null
     },
     {
-      icon: <Hourglass className="w-4 h-4 text-gray-600" strokeWidth={2} />,
+      icon: <Hourglass className="w-3.5 h-3.5" strokeWidth={2} />,
       title: '节省整理',
       value: savedMinutes,
       unit: '分钟',
@@ -153,7 +153,7 @@ const DashboardStats = ({ stats, questionsCount = 0 }) => {
       visualType: null
     },
     {
-      icon: <Target className="w-4 h-4 text-gray-600" strokeWidth={2} />,
+      icon: <Target className="w-3.5 h-3.5" strokeWidth={2} />,
       title: '整体进度',
       value: stats.overallProgress || 0,
       unit: '%',
@@ -164,7 +164,7 @@ const DashboardStats = ({ stats, questionsCount = 0 }) => {
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-4 gap-4">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {items.map((item, idx) => (
         <StatCard key={idx} item={item} index={idx} />
       ))}

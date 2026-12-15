@@ -1,9 +1,9 @@
 /**
- * 按钮组件 — "SIGNAL" 设计系统
- * 直角硬边 + 2px 墨线 + 信号橙悬停
+ * 按钮组件 — "银夜书页" 设计系统
+ * 午夜蓝金线主钮 / 象牙底墨线次钮 / 古金实底强调钮 / 透明幽灵钮
  * @param {Object} props
  * @param {React.ReactNode} props.children - 按钮内容
- * @param {string} [props.variant='primary'] - 按钮变体：primary(墨黑)/secondary(白底墨线)/accent(信号橙)/ghost(透明)
+ * @param {string} [props.variant='primary'] - 按钮变体：primary / secondary / accent / ghost
  * @param {string} [props.size='md'] - 按钮尺寸
  * @param {string} [props.className] - 额外的 CSS 类名
  * @param {boolean} [props.disabled=false] - 是否禁用
@@ -18,31 +18,25 @@ const Button = ({
   ...props
 }) => {
   const variants = {
-    // 深蓝主按钮：悬停翻转为雾蓝
-    primary: 'bg-primary text-white border-primary hover:bg-accent-light hover:text-primary hover:border-primary',
-    // 浅底墨线：悬停压深蓝
-    secondary: 'bg-white text-primary border-primary hover:bg-primary hover:text-white',
-    // 雾蓝强调：悬停转为灰蓝
-    accent: 'bg-accent-light text-primary border-primary hover:bg-accent hover:text-white',
-    // 透明幽灵
-    ghost: 'bg-transparent text-gray-600 border-transparent hover:text-primary hover:bg-gray-100'
+    primary: 'btn-primary',
+    secondary: 'btn-secondary',
+    accent: 'btn-accent',
+    ghost: 'btn-ghost',
+    outline: 'btn-outline'
   };
 
   const sizes = {
-    sm: 'px-3 py-1.5 text-[11px]',
-    md: 'px-4 py-2.5 text-[13px]',
-    lg: 'px-6 py-3.5 text-sm'
+    sm: 'px-3.5 py-2 text-[12px]',
+    md: 'px-5 py-2.5 text-[13px]',
+    lg: 'px-7 py-3.5 text-sm'
   };
 
   return (
     <button
       className={`
-        inline-flex items-center justify-center gap-2
-        btn-crisp rounded-none border-2 font-semibold tracking-wide
-        cursor-pointer select-none
-        disabled:opacity-40 disabled:cursor-not-allowed
-        ${variants[variant]}
-        ${sizes[size]}
+        btn-frame
+        ${variants[variant] || variants.primary}
+        ${sizes[size] || sizes.md}
         ${className}
       `}
       disabled={disabled}

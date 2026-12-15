@@ -55,10 +55,10 @@ const QuestionCard = ({
     let anim;
 
     if (isCorrect) {
-      // 正确：背景色 #bdcddc → #f5f8fb，600ms
+      // 正确：暗金底色 → 夜色底，600ms
       // fromTo 用数组 [from, to] 实现
       anim = animate(node, {
-        backgroundColor: ['#bdcddc', '#f5f8fb'],
+        backgroundColor: ['#3a3320', '#141a30'],
         duration: 600,
         ease: 'outQuad',
         onComplete: () => {
@@ -73,7 +73,7 @@ const QuestionCard = ({
         defaults: { duration: 80, ease: 'inOutQuad' }
       });
       // 初始红色背景，抖动 4 段后回到 0，并过渡到白色
-      utils.set(node, { backgroundColor: '#f1e4e8' });
+      utils.set(node, { backgroundColor: '#3a1c22' });
       tl.add({
         targets: node,
         x: [0, -6],
@@ -85,7 +85,7 @@ const QuestionCard = ({
         .add({
           targets: node,
           x: 0,
-          backgroundColor: '#f5f8fb',
+          backgroundColor: '#141a30',
           duration: 250,
           ease: 'outQuad',
           onComplete: () => {

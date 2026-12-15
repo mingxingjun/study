@@ -20,9 +20,11 @@
  *   - warning: 降级/失败提示（空字符串表示无警告）
  */
 
-import { parseDocument, parseDocumentWithImages, renderPdfPages } from './documentParser';
+import { parseDocument, parseDocumentWithImages, renderPdfPages, extractPdfPagesForLayout } from './documentParser';
 import { parseQuestionBank } from './questionParser';
 import { parseStructured } from './structuredParser';
+import { parseDigitalDocument } from './layout';
+import { toAppQuestions, buildRawText } from './layout/format';
 import {
     parseDocumentWithAI,
     parseImagesWithAI,
@@ -372,6 +374,38 @@ export const parseQuestionFile = async (file, agentConfig, onProgress, visionAge
         }
     } catch (error) {
         throw new Error(`文档文本提取失败: ${error.message}`);
+    }
+
+    // ========== 阶段 3.5：数字版 PDF 的本地版面解析（无视觉模型） ==========
+    // 文本层可用时优先切题：题号连续性 + 选项/答案结构，不需要任何模型。
+    // 质量门槛：至少 3 题，且有选项或答案/解析，否则交给后续规则 / AI 流程。
+    if (isPdf && !hasMultimodalCapability && text.trim()) {
+        try {
+            if (onProgress) onProgress(35);
+            const rawPages = await extractPdfPagesForLayout(file, (progress) => {
+                if (onProgress) onProgress(35 + Math.floor(progress * 0.2));
+            });
+            const layout = parseDigitalDocument(rawPages);
+            const layoutQuestions = layout.questions || [];
+            const hasStructure = layout.stats.withOptions >= 2
+                || (layout.stats.withAnswer + layout.stats.withExplanation) >= 2;
+            if (layoutQuestions.length >= 3 && hasStructure) {
+                if (onProgress) onProgress(100);
+                const appQuestions = toAppQuestions(layoutQuestions, file.name);
+                const warning = `本地版面解析：共 ${layoutQuestions.length} 题` +
+                    `（${layout.stats.withOptions} 题含选项，${layout.stats.withAnswer} 题含答案）` +
+                    '，未使用视觉模型；公式/图形暂以文本形式保留。';
+                return buildResult(
+                    { questions: appQuestions, knowledgePoints: [] },
+                    'layout',
+                    warning,
+                    buildRawText(layoutQuestions)
+                );
+            }
+            console.log(`[layout] 本地切题质量不足（题数 ${layoutQuestions.length}，选项 ${layout.stats.withOptions}，答案 ${layout.stats.withAnswer}），转入后续流程`);
+        } catch (layoutError) {
+            console.warn('[layout] 本地版面解析失败，转入后续流程:', layoutError);
+        }
     }
 
     if (!text || !text.trim()) {

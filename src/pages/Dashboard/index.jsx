@@ -2,8 +2,8 @@ import { useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Upload, Play, Sparkles, RefreshCw, ArrowRight } from 'lucide-react';
 import AgentsPanel from '../../components/agents/AgentsPanel';
+import MathRenderer from '../../components/MathRenderer';
 import Button from '../../components/ui/Button';
-import Card from '../../components/ui/Card';
 import SectionTitle from '../../components/ui/SectionTitle';
 import { useStudyContext } from '../../context/StudyContext';
 import useAgents from '../../hooks/useAgents';
@@ -14,14 +14,13 @@ import { sampleKnowledgePoints } from '../../mock/sampleData';
 import TodayTasks from './TodayTasks';
 import DashboardStats from './DashboardStats';
 import WeakPointsChart from './WeakPointsChart';
-import QuickActions from './QuickActions';
 import OnboardingSteps from './OnboardingSteps';
 import MasteryCard from './MasteryCard';
 import DemoModeBanner from './DemoModeBanner';
 
 /**
- * 仪表盘首页 - Refined Editorial Minimalism
- * 衬线大标题 + 金色精致点缀 + 编辑式分区
+ * 仪表盘首页 — "银夜书页 / Silver Nocturne"
+ * 午夜星夜主视觉 + 象牙纸面编辑式分区 + 古金细线点缀
  */
 const Dashboard = () => {
   const navigate = useNavigate();
@@ -36,6 +35,10 @@ const Dashboard = () => {
   const hasData = materials && materials.length > 0;
   const isNewUser = !hasData && !isDemo && answerRecords.length === 0;
   const showOnboarding = materials.length === 0 && questions.length === 0;
+
+  const accuracy = stats.totalQuestions > 0
+    ? Math.round((stats.correctCount / stats.totalQuestions) * 100)
+    : 0;
 
   const knowledgePoints = useMemo(() => {
     if (plan && plan.knowledgePoints) {
@@ -95,6 +98,16 @@ const Dashboard = () => {
       .slice(0, 6);
   }, [answerRecords, knowledgePoints]);
 
+  const duePreviews = useMemo(() => {
+    const kpMap = new Map();
+    knowledgePoints.forEach(kp => kpMap.set(kp.id, kp.name));
+    return dueReviewQuestions.slice(0, 3).map(wq => ({
+      id: wq.id,
+      name: kpMap.get(wq.question?.knowledgePointId) || '综合题',
+      stem: wq.question?.question || ''
+    }));
+  }, [dueReviewQuestions, knowledgePoints]);
+
   const formatDate = () => {
     const now = new Date();
     const weekDays = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
@@ -130,55 +143,47 @@ const Dashboard = () => {
   // 新用户引导视图
   if (showOnboarding) {
     return (
-      <div ref={pageRef} className="max-w-5xl mx-auto">
-        {/* 标题区 - 大号展示字 + mono 日期 */}
-        <div className="mb-10 stagger-item">
-          <p className="mb-3 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-gray-400">
-            <span className="h-1.5 w-1.5 bg-accent" />
-            {formatDate()}
-          </p>
-          <h1 className="mb-3 text-primary">
-            你好，欢迎使用
-            <span className="text-accent">折角</span>
-          </h1>
-          <p className="max-w-xl text-base leading-relaxed text-gray-500">
-            从折角处，继续读下去 — 上传你的教材与笔记，AI 自动生成专属复习题库。
-          </p>
-        </div>
-
-        {/* 主 CTA 卡片 - 硬边面板 + 斜纹装饰 */}
-        <Card className="relative mb-10 overflow-hidden p-8 sm:p-14 stagger-item" elevated>
-          <div className="stripe-panel pointer-events-none absolute right-0 top-0 h-full w-48 opacity-70" />
-          <div className="pointer-events-none absolute bottom-0 left-0 h-1 w-full bg-accent" />
-
-          <div className="relative mx-auto max-w-2xl text-center">
-            <div className="mx-auto mb-7 flex h-16 w-16 items-center justify-center border-2 border-primary bg-primary">
-              <Sparkles className="h-7 w-7 text-accent-light" strokeWidth={1.5} />
-            </div>
-
-            <h2 className="mb-4 text-3xl text-primary md:text-4xl">
-              让 AI 成为你的
-              <span className="gold-underline mx-1">私人助教</span>
-            </h2>
-            <p className="mb-10 text-base leading-relaxed text-gray-500">
-              上传教材 / 笔记，自动生成专属题库、智能批改、错题复习
+      <div ref={pageRef} className="mx-auto max-w-5xl">
+        {/* 午夜星夜主视觉 */}
+        <section className="hero-night stagger-item mb-10 p-7 sm:p-12">
+          <span className="hero-ghost" aria-hidden="true">Dog-ear</span>
+          <div className="relative z-[1] max-w-2xl">
+            <p className="mb-4 flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.28em] text-[#e3cd9c]/75">
+              <span className="dot-live" />
+              {formatDate()}
             </p>
-
-            <div className="flex flex-col justify-center gap-3 sm:flex-row">
-              <Button size="lg" onClick={() => navigate('/upload')}>
+            <p className="mb-4 font-display text-[13px] italic tracking-[0.08em] text-[#e3cd9c]/70">
+              A new page begins
+            </p>
+            <h1 className="mb-5">
+              你好，欢迎使用
+              <span className="text-[#d6b475]">折角</span>
+            </h1>
+            <p className="mb-9 max-w-xl text-[15px] leading-relaxed text-[#e9e2ce]/75">
+              从折角处，继续读下去 — 上传你的教材与笔记，AI 自动生成专属复习题库。
+            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button variant="accent" size="lg" onClick={() => navigate('/upload')}>
                 <Upload className="h-4 w-4" />
                 上传我的资料
                 <ArrowRight className="h-4 w-4" />
               </Button>
-              <Button variant="secondary" size="lg" onClick={handleLoadDemo}>
+              <Button variant="outline" size="lg" onClick={handleLoadDemo}>
                 <Play className="h-4 w-4" />
                 载入示例数据
               </Button>
             </div>
           </div>
-        </Card>
+          <div className="relative z-[1] mt-10 flex flex-wrap items-center gap-x-8 gap-y-2 border-t border-[#c9a96a]/25 pt-5 text-[12px] text-[#e9e2ce]/65">
+            <span className="flex items-center gap-2 font-display tracking-[0.14em]">
+              <Sparkles className="h-3.5 w-3.5 text-[#d6b475]" /> PDF · Word · TXT
+            </span>
+            <span className="font-mono tracking-[0.12em]">本地优先 · 数据不离开这台设备</span>
+            <span className="font-mono tracking-[0.12em]">AI 出题 · 批改 · 错题复习</span>
+          </div>
+        </section>
 
-        {state.mode === 'demo' && (
+        {isDemo && questions.length > 0 && (
           <div className="mb-10 stagger-item">
             <DemoModeBanner />
           </div>
@@ -195,103 +200,137 @@ const Dashboard = () => {
     );
   }
 
-  // 主仪表盘视图
+  // 主仪表盘视图 —— 学习闭环：概览 → 今日任务/到期复习 → 薄弱/掌握 → 学习搭档
   return (
     <div ref={pageRef}>
       {isDemo && (
-        <div className="mb-10 stagger-item">
+        <div className="mb-8 stagger-item">
           <DemoModeBanner />
         </div>
       )}
 
-      {/* 标题区 - 大号展示字 + mono 日期 */}
-      <div className="mb-10 stagger-item">
-        <p className="mb-3 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-gray-400">
-          <span className="h-1.5 w-1.5 bg-accent" />
-          {formatDate()}
-        </p>
-        <h1 className="mb-3 text-primary">
-          {isDemo ? '示例数据' : '你好，欢迎回来'}
-          <span className="text-accent">.</span>
-        </h1>
-        <p className="max-w-2xl text-base leading-relaxed text-gray-500">
-          从折角处，继续读下去 — 上传教材 / 笔记，AI 自动生成专属复习题库
-        </p>
-      </div>
-
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        {/* 左侧主内容 */}
-        <div className="space-y-10 lg:col-span-8">
-          {/* 学习概览 */}
-          <div className="stagger-item">
-            <SectionTitle title="学习概览" subtitle="Overview" />
-            <DashboardStats stats={stats} questionsCount={questions.length} />
-          </div>
-
-          {/* 今日任务 */}
-          <div className="stagger-item">
-            <SectionTitle title="今日任务" subtitle="Today's Tasks" />
-            <TodayTasks todayTasks={todayTasks} hasMaterials={hasData || isDemo} />
-          </div>
-
-          {/* 薄弱知识点 */}
-          <div className="stagger-item">
-            <SectionTitle title="薄弱知识点" subtitle="Weak Points" />
-            <WeakPointsChart weakPoints={weakPoints} />
+      {/* 午夜星夜主视觉 */}
+      <section className="hero-night stagger-item mb-9 p-7 sm:p-10 lg:p-11">
+        <span className="hero-ghost" aria-hidden="true">Nocturne</span>
+        <div className="relative z-[1] max-w-2xl">
+          <p className="mb-4 flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.28em] text-[#e3cd9c]/75">
+            <span className="dot-live" />
+            {formatDate()}
+          </p>
+          <p className="mb-4 font-display text-[13px] italic tracking-[0.08em] text-[#e3cd9c]/70">
+            {isDemo ? 'Sample data · 示例数据' : 'Welcome back · 欢迎回来'}
+          </p>
+          <h1 className="mb-5">
+            {isDemo ? '示例数据' : '你好，欢迎回来'}
+            <span className="text-[#d6b475]">.</span>
+          </h1>
+          <p className="mb-8 max-w-xl text-[15px] leading-relaxed text-[#e9e2ce]/75">
+            从折角处，继续读下去 — 上传教材 / 笔记，AI 自动生成专属复习题库。
+          </p>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button variant="accent" onClick={() => navigate('/quiz')}>
+              <Play className="h-4 w-4" />
+              开始刷题
+              <ArrowRight className="h-4 w-4" />
+            </Button>
+            <Button variant="outline" onClick={() => navigate('/upload')}>
+              <Upload className="h-4 w-4" />
+              上传资料
+            </Button>
           </div>
         </div>
+      </section>
 
-        {/* 右侧边栏 */}
-        <div className="space-y-6 lg:col-span-4">
-          <div className="stagger-item">
-            <MasteryCard answerRecords={answerRecords} />
-          </div>
+      {/* 学习概览 - 通栏四卡 */}
+      <section className="stagger-item mb-10">
+        <SectionTitle title="学习概览" subtitle="Overview" />
+        <DashboardStats stats={stats} questionsCount={questions.length} />
+      </section>
 
-          {/* 今日待复习 - 雾蓝强调卡片 */}
-          <div className="stagger-item">
-            <Card className="card-hover relative overflow-hidden border-primary/20 bg-[#e9f0f6] p-6" elevated>
-              <span className="absolute left-0 top-0 h-1 w-full bg-primary" />
-              <div className="mb-5 flex items-start justify-between">
-                <div>
-                  <p className="mb-1 font-mono text-[10px] uppercase tracking-[0.2em] text-accent-dark">
-                    Due Today
-                  </p>
-                  <h3 className="text-base font-serif text-primary">
-                    今日待复习
-                  </h3>
-                  <p className="mt-1 font-mono text-[11px] text-gray-500">艾宾浩斯遗忘曲线</p>
-                </div>
-                <div className="flex h-10 w-10 items-center justify-center border-2 border-primary bg-accent-light">
-                  <RefreshCw className="h-4 w-4 text-primary" strokeWidth={2.4} />
-                </div>
+      {/* 今日任务 + 到期复习：等高并排 */}
+      <div className="mb-10 grid grid-cols-1 gap-x-8 gap-y-10 lg:grid-cols-12">
+        <div className="stagger-item flex flex-col lg:col-span-8">
+          <SectionTitle title="今日任务" subtitle="Today's Tasks" />
+          <TodayTasks todayTasks={todayTasks} hasMaterials={hasData || isDemo} />
+        </div>
+
+        <div className="stagger-item flex flex-col lg:col-span-4">
+          <SectionTitle title="到期复习" subtitle="Due Today" />
+          <div className="note-night card-hover relative flex flex-1 flex-col p-6">
+            <div className="relative z-[1] mb-5 flex items-start justify-between">
+              <div>
+                <p className="mb-1 font-display text-[11px] font-semibold uppercase tracking-[0.26em] text-[#e3cd9c]/70">
+                  Spaced Repetition
+                </p>
+                <p className="mt-1.5 font-mono text-[11px] text-[#e3cd9c]/55">艾宾浩斯遗忘曲线</p>
               </div>
-              <div className="mb-6 flex items-baseline gap-2">
-                <span className="font-serif text-[56px] leading-none text-primary tabular-nums">
-                  {dueReviewQuestions.length}
-                </span>
-                <span className="text-sm text-gray-500">道错题到期</span>
+              <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#c9a96a]/60 bg-[#c9a96a]/10">
+                <RefreshCw className="h-4 w-4 text-[#e6cf9a]" strokeWidth={2} />
               </div>
-              <Button
-                variant="secondary"
-                className="w-full"
-                onClick={() => navigate('/wrong-book')}
-                disabled={dueReviewQuestions.length === 0}
-              >
-                去错题本复习
-                <ArrowRight className="w-4 h-4" />
-              </Button>
-            </Card>
-          </div>
-
-          <div className="stagger-item">
-            <QuickActions />
-          </div>
-
-          <div className="stagger-item">
-            <AgentsPanel agents={agents} compact />
+            </div>
+            <div className="relative z-[1] mb-6 flex items-baseline gap-2">
+              <span className="font-serif text-[56px] leading-none tabular-nums text-[#f3e4bd]">
+                {dueReviewQuestions.length}
+              </span>
+              <span className="text-sm text-[#e9e2ce]/65">道错题到期</span>
+            </div>
+            {duePreviews.length > 0 ? (
+              <ul className="relative z-[1] mb-6 space-y-2.5">
+                {duePreviews.map((item) => (
+                  <li
+                    key={item.id}
+                    className="rounded-[2px] border border-[#c9a96a]/20 bg-[#0b1024]/55 px-3 py-2"
+                  >
+                    <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-[#e3cd9c]/60">
+                      {item.name}
+                    </p>
+                    <div className="mt-1 line-clamp-1 text-[12.5px] leading-relaxed text-[#e9e2ce]/85">
+                      <MathRenderer text={item.stem} />
+                    </div>
+                  </li>
+                ))}
+                {dueReviewQuestions.length > 3 && (
+                  <li className="font-mono text-[10px] tracking-[0.12em] text-[#e3cd9c]/50">
+                    + 还有 {dueReviewQuestions.length - 3} 道待复习
+                  </li>
+                )}
+              </ul>
+            ) : (
+              <p className="relative z-[1] mb-6 text-[13px] leading-relaxed text-[#e9e2ce]/60">
+                今天没有到期的错题，保持节奏就好。
+              </p>
+            )}
+            <Button
+              variant="secondary"
+              className="relative z-[1] mt-auto w-full"
+              onClick={() => navigate('/wrong-book')}
+              disabled={dueReviewQuestions.length === 0}
+            >
+              去错题本复习
+              <ArrowRight className="h-4 w-4" />
+            </Button>
           </div>
         </div>
       </div>
+
+      {/* 薄弱知识点 + 掌握度：同为复盘洞察 */}
+      <div className="mb-10 grid grid-cols-1 gap-x-8 gap-y-10 lg:grid-cols-12">
+        <div className="stagger-item flex flex-col lg:col-span-8">
+          <SectionTitle title="薄弱知识点" subtitle="Weak Points" />
+          <WeakPointsChart weakPoints={weakPoints} />
+        </div>
+
+        <div className="stagger-item flex flex-col lg:col-span-4">
+          <SectionTitle title="掌握度" subtitle="Mastery" />
+          <MasteryCard answerRecords={answerRecords} />
+        </div>
+      </div>
+
+      {/* 学习搭档：全宽三列，不再挤在窄侧栏里 */}
+      <section className="stagger-item">
+        <SectionTitle title="学习搭档" subtitle="Study Companions" />
+        <AgentsPanel agents={agents} />
+      </section>
     </div>
   );
 };

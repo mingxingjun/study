@@ -59,16 +59,17 @@ function RouteSkeleton() {
   return (
     <div aria-busy="true" aria-live="polite" className="animate-pulse">
       <span className="sr-only">页面加载中</span>
-      <div className="mb-3 h-3 w-24 bg-primary/10" />
-      <div className="mb-9 h-10 w-2/3 max-w-md bg-primary/15" />
+      <div className="mb-4 h-3 w-24 bg-accent/25" />
+      <div className="mb-3 h-11 w-2/3 max-w-md bg-primary/15" />
+      <div className="mb-9 h-2.5 w-52 bg-primary/10" />
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="h-28 border-2 border-primary/10 bg-white/60" />
+          <div key={i} className="paper-card h-28 opacity-70" />
         ))}
       </div>
       <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <div className="h-64 border-2 border-primary/10 bg-white/60 lg:col-span-2" />
-        <div className="h-64 border-2 border-primary/10 bg-white/60" />
+        <div className="paper-card h-64 opacity-70 lg:col-span-2" />
+        <div className="paper-card h-64 opacity-70" />
       </div>
     </div>
   );
@@ -114,7 +115,7 @@ function PageTransition({ children }) {
       id="main"
       tabIndex={-1}
       ref={mainRef}
-      className="mx-auto w-full max-w-[1440px] px-5 pb-24 pt-24 sm:px-8 lg:px-14 lg:pt-14"
+      className="mx-auto w-full max-w-[1440px] px-5 pb-24 pt-24 sm:px-8 lg:px-12 lg:pt-[108px]"
     >
       <Suspense fallback={<RouteSkeleton />}>{children}</Suspense>
     </main>
@@ -134,7 +135,7 @@ function App() {
         <a href="#main" className="skip-link">跳到主要内容</a>
         <RouteProgress />
         <Navbar />
-        <div className="lg:pl-[264px]">
+        <div>
           <ErrorBoundary>
             <PageTransition>
               <Routes>

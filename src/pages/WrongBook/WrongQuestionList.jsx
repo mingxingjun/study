@@ -5,6 +5,7 @@ import { getNextReviewDate, getReviewIntervalText } from '../../utils/reviewSche
 import { getToday } from '../../utils/date';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
+import MathRenderer from '../../components/MathRenderer';
 
 /**
  * 错题列表组件
@@ -124,13 +125,13 @@ const WrongQuestionList = ({
                 </span>
                 <div className="min-w-0 flex-1">
                   {/* 题干预览 */}
-                  <p
+                  <div
                     className={`line-clamp-2 text-sm leading-relaxed ${
                       isMastered ? 'text-gray-400' : 'text-gray-800'
                     }`}
                   >
-                    {question.question}
-                  </p>
+                    <MathRenderer text={question.question} />
+                  </div>
 
                   {/* 标签行 - 知识点 / 复习状态 / 掌握状态 */}
                   <div className="mt-3 flex flex-wrap items-center gap-2">

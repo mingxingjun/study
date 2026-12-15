@@ -137,9 +137,9 @@ const PomodoroTimer = ({ onFocusComplete }) => {
     }
   };
 
-  // 蓝灰阶配色：专注模式深蓝进度环，休息模式灰蓝
-  const ringColor = isFocusMode ? '#0d2349' : '#768294';
-  const bgRingColor = isFocusMode ? '#e2eaf2' : '#d4e0ea';
+  // 夜金配色：专注模式亮金进度环，休息模式冷蓝
+  const ringColor = isFocusMode ? '#e6c37a' : '#9fb4c8';
+  const bgRingColor = isFocusMode ? '#232d4a' : '#1c2338';
 
   return (
     <div className="flex flex-col items-center w-full relative">
@@ -187,7 +187,7 @@ const PomodoroTimer = ({ onFocusComplete }) => {
             strokeLinecap="round"
             strokeDasharray={circumference}
             strokeDashoffset={targetOffset}
-            style={isFocusMode ? { filter: 'drop-shadow(0 0 8px rgba(13, 35, 73, 0.28))' } : {}}
+            style={{ filter: isFocusMode ? 'drop-shadow(0 0 10px rgba(230, 195, 122, 0.35))' : 'drop-shadow(0 0 10px rgba(159, 180, 200, 0.28))' }}
           />
         </svg>
 

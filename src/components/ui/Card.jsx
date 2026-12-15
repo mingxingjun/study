@@ -1,13 +1,13 @@
 import { forwardRef } from 'react';
 
 /**
- * 卡片组件 — "SIGNAL" 设计系统
- * 纯白纸面 + 2px 墨线 + 硬偏移阴影
+ * 卡片组件 — "银夜书页" 设计系统
+ * 象牙纸面 + 细金内框 + 轻浮投影；悬停轻抬
  * @param {Object} props
  * @param {React.ReactNode} props.children - 卡片内容
  * @param {string} [props.className] - 额外的 CSS 类名
- * @param {boolean} [props.hover=false] - 是否有悬停效果（抬起 + 硬阴影）
- * @param {boolean} [props.elevated=false] - 是否默认带硬阴影
+ * @param {boolean} [props.hover=false] - 是否有悬停效果（轻抬 + 金边微光）
+ * @param {boolean} [props.elevated=false] - 是否加强投影层次
  * @param {React.HTMLAttributes<HTMLDivElement>} props - 其他 div 属性
  */
 const Card = forwardRef(({
@@ -21,8 +21,8 @@ const Card = forwardRef(({
     <div
       ref={ref}
       className={`
-        bg-white border-2 border-primary rounded-none
-        ${elevated ? 'shadow-md' : ''}
+        paper-card
+        ${elevated ? 'is-elevated' : ''}
         ${hover ? 'card-hover cursor-pointer' : ''}
         ${className}
       `}

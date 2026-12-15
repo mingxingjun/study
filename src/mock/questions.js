@@ -174,10 +174,10 @@ export const sampleQuestions = [
         knowledgePointId: 'kp-007',
         materialId: 'mat-demo-001',
         type: 'calculation',
-        question: '某变压器原边匝数 $N_1=2200$，副边匝数 $N_2=110$，原边电压 $U_1=220\\ \text{V}$，求副边电压 $U_2$。',
+        question: '某变压器原边匝数 $N_1=2200$，副边匝数 $N_2=110$，原边电压 $U_1=220\\ \\text{V}$，求副边电压 $U_2$。',
         options: [],
-        answer: '$11\\ \text{V}$',
-        explanation: '由理想变压器电压比公式 $U_1/U_2=N_1/N_2$，得 $U_2 = U_1 \\cdot N_2/N_1 = 220 \\times 110/2200 = 11\\ \text{V}$。',
+        answer: '$11\\ \\text{V}$',
+        explanation: '由理想变压器电压比公式 $U_1/U_2=N_1/N_2$，得 $U_2 = U_1 \\cdot N_2/N_1 = 220 \\times 110/2200 = 11\\ \\text{V}$。',
         difficulty: 'easy'
     }
 ];

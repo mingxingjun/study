@@ -36,7 +36,8 @@ const METHOD_LABELS = {
   ai: 'AI 解析',
   'ai-multimodal': 'AI 多模态解析',
   'rule-fallback': '规则解析（AI 降级）',
-  'rule-only': '规则解析'
+  'rule-only': '规则解析',
+  layout: '本地版面解析'
 };
 
 const FileUploader = ({ files, setFiles, onUseSampleQuestions, onParsed }) => {
@@ -440,7 +441,7 @@ const FileUploader = ({ files, setFiles, onUseSampleQuestions, onParsed }) => {
                           {/* 解析方式标签 */}
                           {mode === 'formal' && status?.method && (
                             <span className={`text-[10px] px-1.5 py-0.5 rounded font-mono tabular-nums ${
-                              status.method === 'structured' || status.method === 'ai' || status.method === 'ai-multimodal' || status.method === 'rule'
+                              status.method === 'structured' || status.method === 'ai' || status.method === 'ai-multimodal' || status.method === 'rule' || status.method === 'layout'
                                 ? 'bg-accent/10 text-accent-dark border border-accent/30'
                                 : 'bg-amber-50 text-amber-700 border border-amber-200'
                             }`}>
