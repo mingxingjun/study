@@ -1,121 +1,74 @@
 import { TrendingUp, Clock, Target, Hourglass } from 'lucide-react';
 import Card from '../../components/ui/Card';
-import ProgressBar from '../../components/ui/ProgressBar';
+import Reveal from '../../components/ui/Reveal';
 import useCountUp from '../../hooks/useCountUp';
 
-/**
- * 圆环进度组件 - 午夜蓝描边 / 暖纸轨道
- * @param {Object} props
- * @param {number} props.value - 当前数值（已由外部动画驱动，逐帧更新）
- * @param {number} [props.size=56] - 圆环尺寸
- * @param {number} [props.strokeWidth=3] - 描边宽度
- */
-const CircularProgress = ({ value, size = 56, strokeWidth = 4 }) => {
-  const radius = (size - strokeWidth) / 2;
-  const circumference = radius * 2 * Math.PI;
-  const offset = circumference - (value / 100) * circumference;
+const SPARKS = [
+  [4, 16, 11, 20, 15, 26, 22, 30],
+  [8, 10, 14, 12, 18, 16, 23, 20],
+  [5, 9, 7, 15, 13, 19, 17, 24],
+  [12, 10, 16, 14, 20, 18, 22, 26]
+];
 
+const Sparkline = ({ index, active }) => {
+  const values = SPARKS[index % SPARKS.length];
+  const points = values.map((v, i) => `${(i / (values.length - 1)) * 96},${30 - v}`).join(' ');
   return (
-    <div
-      className="relative flex items-center justify-center"
-      style={{ width: size, height: size }}
-    >
-      <svg width={size} height={size} className="-rotate-90">
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          stroke="#232d4a"
-          strokeWidth={strokeWidth}
-        />
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          stroke="#c9a96a"
-          strokeWidth={strokeWidth}
-          strokeDasharray={circumference}
-          strokeDashoffset={offset}
-          strokeLinecap="round"
-        />
-      </svg>
-      <div className="absolute flex flex-col items-center justify-center">
-        <span className="font-serif text-base tabular-nums text-primary">
-          {Math.round(value)}
-        </span>
-        <span className="font-mono text-[8px] text-gray-400">%</span>
-      </div>
-    </div>
+    <svg className="stat-spark" viewBox="0 0 100 36" fill="none" aria-hidden="true">
+      <polyline
+        points={points}
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={active ? 'spark-line is-lit' : 'spark-line'}
+      />
+      <circle cx="96" cy={30 - values[values.length - 1]} r="2" fill="currentColor" />
+    </svg>
   );
 };
 
 /**
  * 单个统计卡片
- * 使用 useCountUp 让大数字从 0 平滑滚动到目标值
- * 圆环/进度条接收已动画的数值，与数字同步变化
+ * 大数字滚动 + 迷你折线 + 底部进度轨
  */
 const StatCard = ({ item, index }) => {
   const animatedValue = useCountUp(item.value, { duration: 1400 });
 
   return (
-    <Card
-      className="card-hover group overflow-hidden p-5"
-      elevated
-    >
-      {/* 卡片顶部 - mono 编号 + 图标 */}
-      <div className="mb-6 flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-7 w-7 items-center justify-center rounded-full border border-accent/30 bg-accent/10 text-accent-dark">
-            {item.icon}
-          </div>
-          <h3 className="text-xs font-medium text-gray-500">{item.title}</h3>
-        </div>
-        <span className="font-mono text-[10px] tabular-nums tracking-wider text-accent/45">
-          {String(index + 1).padStart(2, '0')}
-        </span>
-      </div>
-
-      {/* 主数据 - 展示大字（数字滚动动画） */}
-      <div className="flex items-end justify-between gap-3">
-        <div className="flex-1 min-w-0">
-          <div className="mb-2 flex items-baseline gap-1">
-            <span className="font-serif text-4xl leading-none text-primary tabular-nums">
-              {animatedValue}
-            </span>
-            {item.unit && (
-              <span className="font-mono text-xs text-gray-400">{item.unit}</span>
-            )}
-          </div>
-
-          <div className="mb-1.5 flex items-center gap-1.5">
-            <span className="h-1 w-1 rotate-45 bg-accent" />
-            <span className="text-[11px] text-gray-500">{item.label}</span>
-          </div>
-
-          <p className="font-mono text-[10px] tabular-nums text-gray-400">
-            {item.subtext}
-          </p>
+    <Reveal delay={index * 80}>
+      <Card hover tilt className="stat-card group h-full p-5" elevated>
+        <div className="mb-5 flex items-center justify-between">
+          <span className="stat-icon">{item.icon}</span>
+          <span className="font-mono text-[10px] tabular-nums tracking-[0.18em] text-[#e3cd9c]/40">
+            {String(index + 1).padStart(2, '0')}
+          </span>
         </div>
 
-        {item.visualType === 'circular' && (
-          <div className="flex-shrink-0">
-            <CircularProgress value={animatedValue} size={56} />
+        <div className="flex items-end justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <div className="flex items-baseline gap-1.5">
+              <span className="stat-value tabular-nums text-primary">{animatedValue}</span>
+              {item.unit && <span className="font-mono text-xs text-[#e3cd9c]/55">{item.unit}</span>}
+            </div>
+            <p className="mt-2 font-serif text-[15px] tracking-[0.06em] text-[#f4ede0]">{item.title}</p>
+            <p className="mt-1 truncate text-[11px] text-[#aebadb]/65">
+              {item.label} · {item.subtext}
+            </p>
           </div>
-        )}
-        {item.visualType === 'bar' && (
-          <div className="flex-shrink-0 w-full max-w-[120px]">
-            <ProgressBar value={animatedValue} size="md" color="#c9a96a" animated />
-          </div>
-        )}
-      </div>
-    </Card>
+          <Sparkline index={index} active={item.value > 0} />
+        </div>
+
+        <div className="stat-track mt-4">
+          <span style={{ width: `${Math.min(100, Math.max(3, item.progress || 0))}%` }} />
+        </div>
+      </Card>
+    </Reveal>
   );
 };
 
 /**
- * 仪表盘统计卡片组 - 银夜书页
+ * 仪表盘统计卡片组 - 夜航星图版
  */
 const DashboardStats = ({ stats, questionsCount = 0 }) => {
   const accuracy = stats.totalQuestions > 0
@@ -126,40 +79,40 @@ const DashboardStats = ({ stats, questionsCount = 0 }) => {
 
   const items = [
     {
-      icon: <TrendingUp className="w-3.5 h-3.5" strokeWidth={2} />,
+      icon: <TrendingUp className="h-4 w-4" strokeWidth={1.8} />,
       title: '正确率',
       value: accuracy,
       unit: '%',
       label: accuracy >= 80 ? '表现优秀' : accuracy >= 60 ? '继续努力' : '需要加油',
-      subtext: `共答题 ${stats.totalQuestions} 道`,
-      visualType: 'circular'
+      subtext: `共答 ${stats.totalQuestions} 题`,
+      progress: accuracy
     },
     {
-      icon: <Clock className="w-3.5 h-3.5" strokeWidth={2} />,
+      icon: <Clock className="h-4 w-4" strokeWidth={1.8} />,
       title: '今日时长',
       value: studyTime,
       unit: '分钟',
       label: studyTime >= 30 ? '专注良好' : studyTime > 0 ? '刚刚开始' : '尚未开始',
       subtext: `今日答题 ${stats.todayQuestions} 道`,
-      visualType: null
+      progress: (studyTime / 60) * 100
     },
     {
-      icon: <Hourglass className="w-3.5 h-3.5" strokeWidth={2} />,
+      icon: <Hourglass className="h-4 w-4" strokeWidth={1.8} />,
       title: '节省整理',
       value: savedMinutes,
       unit: '分钟',
       label: savedMinutes > 0 ? 'AI 已代劳' : '待生成题库',
       subtext: `已生成 ${questionsCount} 道题`,
-      visualType: null
+      progress: (savedMinutes / 120) * 100
     },
     {
-      icon: <Target className="w-3.5 h-3.5" strokeWidth={2} />,
+      icon: <Target className="h-4 w-4" strokeWidth={1.8} />,
       title: '整体进度',
       value: stats.overallProgress || 0,
       unit: '%',
       label: (stats.overallProgress || 0) >= 50 ? '过半进程' : '稳步推进',
       subtext: '按复习计划推进',
-      visualType: 'bar'
+      progress: stats.overallProgress || 0
     }
   ];
 

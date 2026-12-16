@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
   LayoutDashboard,
@@ -43,6 +43,7 @@ const DRAWER_ITEMS = [
 const Navbar = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const location = useLocation();
+  const headerRef = useRef(null);
 
   const isActive = (path) => {
     if (path === '/') return location.pathname === '/';
@@ -52,6 +53,26 @@ const Navbar = () => {
   useEffect(() => {
     setIsMenuOpen(false);
   }, [location.pathname]);
+
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return undefined;
+
+    const onScroll = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      el.classList.toggle('is-scrolled', window.scrollY > 10);
+      el.style.setProperty('--scroll-progress', progress.toFixed(4));
+    };
+
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
 
   useEffect(() => {
     if (!isMenuOpen) return undefined;
@@ -70,7 +91,7 @@ const Navbar = () => {
   return (
     <>
       {/* 顶部站点头：品牌 · 衬线中文 + 拉丁小标导航 · 圆章图标 */}
-      <header className="site-header fixed inset-x-0 top-0 z-[100]">
+      <header ref={headerRef} className="site-header fixed inset-x-0 top-0 z-[100]">
         <div className="mx-auto flex h-16 w-full max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:h-[76px] lg:gap-6 lg:px-12">
           {/* 品牌 */}
           <NavLink
@@ -144,6 +165,7 @@ const Navbar = () => {
             </button>
           </div>
         </div>
+        <span className="header-progress" aria-hidden="true" />
       </header>
 
       {/* 移动端抽屉导航 */}
@@ -217,7 +239,7 @@ const Navbar = () => {
               <NavLink
                 to="/manual"
                 onClick={() => setIsMenuOpen(false)}
-                className="group relative block border border-[#c9a96a]/35 bg-[#c9a96a]/[0.06] px-3.5 py-3 transition-colors hover:border-[#d6b475]/70 hover:bg-[#c9a96a]/[0.12]"
+                className="group relative block rounded-xl border border-[#c9a96a]/35 bg-[#c9a96a]/[0.06] px-3.5 py-3 transition-colors hover:border-[#d6b475]/70 hover:bg-[#c9a96a]/[0.12]"
               >
                 <span className="flex items-center justify-between">
                   <span className="flex items-center gap-2 font-serif text-[12px] font-semibold tracking-[0.18em] text-[#ecd9ad]">

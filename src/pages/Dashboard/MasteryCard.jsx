@@ -3,9 +3,9 @@ import Card from '../../components/ui/Card';
 import useCountUp from '../../hooks/useCountUp';
 
 /**
- * 圆环进度组件 - 大号深蓝圆环
+ * 圆环进度 — 金箔渐变描边
  */
-const CircularProgress = ({ value, size = 120, strokeWidth = 5, color = '#c9a96a' }) => {
+const CircularProgress = ({ value, size = 136, strokeWidth = 6 }) => {
   const radius = (size - strokeWidth) / 2;
   const circumference = radius * 2 * Math.PI;
   const offset = circumference - (value / 100) * circumference;
@@ -14,25 +14,23 @@ const CircularProgress = ({ value, size = 120, strokeWidth = 5, color = '#c9a96a
   const dotY = size / 2 + radius * Math.sin(angle);
 
   return (
-    <div
-      className="relative flex items-center justify-center"
-      style={{ width: size, height: size }}
-    >
+    <div className="relative flex shrink-0 items-center justify-center" style={{ width: size, height: size }}>
+      <div className="mastery-ring-halo" aria-hidden="true" />
       <svg width={size} height={size} className="-rotate-90">
+        <defs>
+          <linearGradient id="mastery-gold" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#f7e6c0" />
+            <stop offset="0.55" stopColor="#d6b475" />
+            <stop offset="1" stopColor="#9b7f4a" />
+          </linearGradient>
+        </defs>
+        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="#1b2444" strokeWidth={strokeWidth} />
         <circle
           cx={size / 2}
           cy={size / 2}
           r={radius}
           fill="none"
-          stroke="#232d4a"
-          strokeWidth={strokeWidth}
-        />
-        <circle
-          cx={size / 2}
-          cy={size / 2}
-          r={radius}
-          fill="none"
-          stroke={color}
+          stroke="url(#mastery-gold)"
           strokeWidth={strokeWidth}
           strokeDasharray={circumference}
           strokeDashoffset={offset}
@@ -40,26 +38,24 @@ const CircularProgress = ({ value, size = 120, strokeWidth = 5, color = '#c9a96a
           className="transition-all duration-1000 ease-[cubic-bezier(0.16,1,0.3,1)]"
         />
         {value > 0 && (
-          <circle cx={dotX} cy={dotY} r={2.4} fill="#f0dcb0" stroke="#10162b" strokeWidth={1.2} />
+          <circle cx={dotX} cy={dotY} r="3" fill="#f6e6c4" stroke="#0b1024" strokeWidth={1.4} />
         )}
       </svg>
       <div className="absolute flex flex-col items-center justify-center">
-        <span className="font-serif text-3xl leading-none text-primary tabular-nums">
-          {value}
-        </span>
-        <span className="mt-1 font-mono text-[10px] text-gray-400">%</span>
+        <span className="font-serif text-[34px] leading-none tabular-nums text-[#f6e8c8]">{value}</span>
+        <span className="mt-1 font-mono text-[9px] tracking-[0.2em] text-[#e3cd9c]/55">PCT</span>
       </div>
     </div>
   );
 };
 
 /**
- * 整体掌握度卡片 - Refined Editorial
+ * 整体掌握度卡片 — 夜航星图版
  */
 const MasteryCard = ({ answerRecords = [] }) => {
   const { mastery, correctCount, wrongCount } = useMemo(() => {
     const total = answerRecords.length;
-    const correct = answerRecords.filter(record => record.isCorrect).length;
+    const correct = answerRecords.filter((record) => record.isCorrect).length;
     return {
       mastery: total === 0 ? 0 : Math.round((correct / total) * 100),
       correctCount: correct,
@@ -71,38 +67,40 @@ const MasteryCard = ({ answerRecords = [] }) => {
   const displayMastery = useCountUp(mastery, { duration: 1400 });
 
   return (
-    <Card className="card-hover flex flex-1 flex-col p-6" elevated>
-      <div className="flex flex-1 items-center gap-6">
+    <Card className="mastery-wrap flex flex-1 flex-col p-6" elevated>
+      <div className="relative z-[1] flex flex-1 flex-col items-center gap-6 sm:flex-row sm:items-center">
         <CircularProgress value={displayMastery} />
-        <div className="flex-1">
-          <div className="mb-2 flex items-baseline gap-1.5">
-            <span className="font-serif text-4xl leading-none text-primary tabular-nums">
-              {displayMastery}
-            </span>
-            <span className="font-mono text-sm text-gray-500">%</span>
+        <div className="min-w-0 flex-1 text-center sm:text-left">
+          <p className="mb-2 font-display text-[10px] font-semibold uppercase tracking-[0.28em] text-[#e3cd9c]/55">
+            Mastery Index
+          </p>
+          <div className="mb-2 flex items-baseline justify-center gap-1.5 sm:justify-start">
+            <span className="font-serif text-5xl leading-none tabular-nums text-[#f6e8c8]">{displayMastery}</span>
+            <span className="font-mono text-lg text-[#e3cd9c]/60">%</span>
           </div>
-          <div className="mb-3 flex items-center gap-1.5">
-            <span className="h-1.5 w-1.5 bg-accent" />
-            <span className="text-xs text-gray-500">{label}</span>
+          <div className="mb-3 flex items-center justify-center gap-2 sm:justify-start">
+            <span className="h-1.5 w-1.5 rotate-45 bg-[#e6cf9a]" />
+            <span className="font-serif text-[15px] tracking-[0.08em] text-[#f4ede0]">{label}</span>
           </div>
-          <p className="font-mono text-[10px] tabular-nums text-gray-400">
+          <p className="font-mono text-[10px] tabular-nums tracking-[0.08em] text-[#aebadb]/55">
             基于 {answerRecords.length} 条答题记录
           </p>
         </div>
       </div>
-      <div className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-[2px] border border-primary/10 bg-primary/10">
-        <div className="bg-[#0f1529] px-3 py-2.5">
-          <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-gray-400">Correct</p>
-          <p className="mt-1 flex items-baseline gap-1.5">
-            <span className="font-serif text-xl leading-none tabular-nums text-[#e6cf9a]">{correctCount}</span>
-            <span className="font-mono text-[10px] text-gray-500">题答对</span>
+
+      <div className="relative z-[1] mt-6 grid grid-cols-2 gap-3">
+        <div className="mastery-tile">
+          <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-[#e3cd9c]/55">Correct</p>
+          <p className="mt-1.5 flex items-baseline gap-1.5">
+            <span className="font-serif text-2xl leading-none tabular-nums text-[#f0dcb0]">{correctCount}</span>
+            <span className="font-mono text-[10px] text-[#aebadb]/55">题答对</span>
           </p>
         </div>
-        <div className="bg-[#0f1529] px-3 py-2.5">
-          <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-gray-400">Review</p>
-          <p className="mt-1 flex items-baseline gap-1.5">
-            <span className="font-serif text-xl leading-none tabular-nums text-[#f0b4ba]">{wrongCount}</span>
-            <span className="font-mono text-[10px] text-gray-500">题待巩固</span>
+        <div className="mastery-tile">
+          <p className="font-mono text-[9px] uppercase tracking-[0.2em] text-[#e3cd9c]/55">Review</p>
+          <p className="mt-1.5 flex items-baseline gap-1.5">
+            <span className="font-serif text-2xl leading-none tabular-nums text-[#f0b4ba]">{wrongCount}</span>
+            <span className="font-mono text-[10px] text-[#aebadb]/55">题待巩固</span>
           </p>
         </div>
       </div>

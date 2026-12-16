@@ -6,6 +6,7 @@ import {
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import SectionTitle from '../../components/ui/SectionTitle';
+import Reveal from '../../components/ui/Reveal';
 import usePageTitle from '../../hooks/usePageTitle';
 import { useStudyContext } from '../../context/StudyContext';
 
@@ -40,7 +41,8 @@ const FEATURES = [
   {
     title: '仪表盘',
     description: '掌握度、今日任务、薄弱知识点，一页看清复习进度。',
-    icon: LayoutDashboard
+    icon: LayoutDashboard,
+    wide: true
   },
   {
     title: '上传解析',
@@ -131,69 +133,81 @@ const Manual = () => {
   };
 
   return (
-    <div className="page-fade-in max-w-5xl mx-auto">
-      {/* 标题 */}
-      <div className="mb-10">
-        <p className="mb-3 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-gray-400">
-          <span className="h-1.5 w-1.5 bg-accent" />
-          Guide · 使用手册
-        </p>
-        <h1 className="mb-3 text-primary">
-          从折角处，开始<span className="text-accent">.</span>
-        </h1>
-        <p className="max-w-2xl text-base leading-relaxed text-gray-500">
-          三分钟了解折角怎么用；也可以直接载入示例数据，看看它如何陪你复习。
-        </p>
-      </div>
+    <div className="mx-auto max-w-5xl">
+      {/* 标题头图 */}
+      <section className="page-hero mb-8">
+        <span className="page-hero-watermark" aria-hidden="true">Manual</span>
+        <div className="relative z-[2]">
+          <div className="eyebrow-pill">
+            <BookOpen className="h-3.5 w-3.5" />
+            Guide · 使用手册
+          </div>
+          <h1 className="mb-4">
+            从折角处，开始<span className="text-[#e6cf9a]">.</span>
+          </h1>
+          <p className="page-hero-lede">
+            三分钟了解折角怎么用；也可以直接载入示例数据，看看它如何陪你复习。
+          </p>
+        </div>
+      </section>
 
       {/* 行动区 */}
-      <Card className="stripe-panel relative mb-12 overflow-hidden p-6 sm:p-8" elevated>
-        <div className="relative flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-          <div className="max-w-xl">
-            <p className="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-accent-dark">
-              <span className="h-1.5 w-1.5 bg-accent" />
-              Try it first
-            </p>
-            <h2 className="mb-3 font-serif text-2xl text-primary">先看看效果，再决定怎么开始</h2>
-            <p className="text-sm leading-relaxed text-gray-500">
-              示例数据只存在本机，包含完整题库、错题和督学记录；随时可以清空，换上自己的资料。
-            </p>
-          </div>
-          <div className="flex flex-shrink-0 flex-wrap gap-3">
-            <Button size="lg" onClick={handleLoadDemo}>
-              载入示例数据
-              <ArrowRight className="h-4 w-4" />
-            </Button>
-            {aiReady ? (
-              <Button variant="secondary" size="lg" onClick={handleFormal}>
-                进入正式工作台
+      <Reveal className="mb-12">
+        <Card className="manual-cta relative overflow-hidden p-6 sm:p-8" elevated>
+          <div className="relative z-[1] flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <div className="max-w-xl">
+              <p className="mb-2 flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.22em] text-[#e6cf9a]">
+                <span className="h-1.5 w-1.5 rotate-45 bg-[#e6cf9a]" />
+                Try it first
+              </p>
+              <h2 className="mb-3 font-serif text-2xl tracking-[0.04em] text-[#f6e8c8]">
+                先看看效果，再决定怎么开始
+              </h2>
+              <p className="text-sm leading-relaxed text-[#aebadb]/70">
+                示例数据只存在本机，包含完整题库、错题和督学记录；随时可以清空，换上自己的资料。
+              </p>
+            </div>
+            <div className="flex flex-shrink-0 flex-wrap gap-3">
+              <Button size="lg" onClick={handleLoadDemo}>
+                载入示例数据
+                <ArrowRight className="h-4 w-4" />
               </Button>
-            ) : (
-              <Button variant="secondary" size="lg" onClick={() => navigate('/settings')}>
-                去配置 AI
-              </Button>
-            )}
+              {aiReady ? (
+                <Button variant="secondary" size="lg" onClick={handleFormal}>
+                  进入正式工作台
+                </Button>
+              ) : (
+                <Button variant="secondary" size="lg" onClick={() => navigate('/settings')}>
+                  去配置 AI
+                </Button>
+              )}
+            </div>
           </div>
-        </div>
-      </Card>
+        </Card>
+      </Reveal>
 
       {/* 快速开始 */}
       <section className="mb-12">
         <SectionTitle title="三分钟上手" subtitle="Quick Start" />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {STEPS.map((step) => {
+          {STEPS.map((step, idx) => {
             const Icon = step.icon;
             return (
-              <Card key={step.index} className="card-hover p-6" elevated>
-                <div className="mb-4 flex items-center justify-between">
-                  <span className="flex h-9 w-9 items-center justify-center border-2 border-accent/25 bg-accent/10">
-                    <Icon className="h-4 w-4 text-accent-dark" strokeWidth={2} />
-                  </span>
-                  <span className="font-serif text-3xl leading-none text-gray-200">{step.index}</span>
-                </div>
-                <h3 className="mb-2 font-serif text-lg text-primary">{step.title}</h3>
-                <p className="text-sm leading-relaxed text-gray-500">{step.description}</p>
-              </Card>
+              <Reveal key={step.index} delay={idx * 80}>
+                <Card hover tilt className="step-card group relative h-full overflow-hidden p-6" elevated>
+                  <span className="manual-step-index" aria-hidden="true">{step.index}</span>
+                  <div className="relative z-[1]">
+                    <div className="mb-4 flex items-center justify-between">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#c9a96a]/35 bg-[#c9a96a]/10">
+                        <Icon className="h-4 w-4 text-[#f0dcb0]" strokeWidth={1.8} />
+                      </span>
+                      <span className="step-number-badge">{step.index}</span>
+                    </div>
+                    <h3 className="mb-2 font-serif text-lg tracking-[0.04em] text-[#f4ede0]">{step.title}</h3>
+                    <p className="text-sm leading-relaxed text-[#aebadb]/70">{step.description}</p>
+                  </div>
+                </Card>
+              </Reveal>
             );
           })}
         </div>
@@ -203,16 +217,33 @@ const Manual = () => {
       <section className="mb-12">
         <SectionTitle title="功能地图" subtitle="Features" />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map((feature) => {
+          {FEATURES.map((feature, idx) => {
             const Icon = feature.icon;
             return (
-              <Card key={feature.title} className="p-5" elevated>
-                <div className="mb-3 flex items-center gap-2.5">
-                  <Icon className="h-4 w-4 text-accent-dark" strokeWidth={2} />
-                  <h3 className="font-serif text-base text-primary">{feature.title}</h3>
-                </div>
-                <p className="text-sm leading-relaxed text-gray-500">{feature.description}</p>
-              </Card>
+              <Reveal
+                key={feature.title}
+                delay={(idx % 3) * 80}
+                className={feature.wide ? 'sm:col-span-2' : ''}
+              >
+                <Card
+                  hover
+                  tilt
+                  className={`feature-card h-full p-5 ${feature.wide ? 'feature-wide' : ''}`}
+                  elevated
+                >
+                  <div className={`mb-3 flex items-center gap-2.5 ${feature.wide ? 'sm:flex-col sm:items-start sm:gap-3' : ''}`}>
+                    <span className="feature-icon">
+                      <Icon className="h-4 w-4" strokeWidth={1.8} />
+                    </span>
+                    <h3 className={`font-serif tracking-[0.04em] text-[#f4ede0] ${feature.wide ? 'text-xl' : 'text-base'}`}>
+                      {feature.title}
+                    </h3>
+                  </div>
+                  <p className={`leading-relaxed text-[#aebadb]/70 ${feature.wide ? 'text-[15px]' : 'text-sm'}`}>
+                    {feature.description}
+                  </p>
+                </Card>
+              </Reveal>
             );
           })}
         </div>
@@ -221,24 +252,36 @@ const Manual = () => {
       {/* 效果展示 */}
       <section className="mb-12">
         <SectionTitle title="效果展示" subtitle="Screens" />
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          {SHOTS.map((shot) => (
-            <figure key={shot.src} className="border-2 border-primary bg-white shadow-md">
-              <img
-                src={shot.src}
-                alt={`${shot.title}界面预览`}
-                width={1440}
-                height={900}
-                loading="lazy"
-                className="block w-full border-b-2 border-primary"
-              />
-              <figcaption className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
-                <span className="font-serif text-sm text-primary">{shot.title}</span>
-                <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-gray-400">
-                  {shot.desc}
-                </span>
-              </figcaption>
-            </figure>
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          {SHOTS.map((shot, idx) => (
+            <Reveal key={shot.src} delay={(idx % 2) * 90}>
+              <figure className="shot-frame">
+                <div className="shot-bar">
+                  <span className="flex items-center gap-1.5">
+                    <span className="shot-dot" />
+                    <span className="shot-dot" />
+                    <span className="shot-dot" />
+                  </span>
+                  <span className="shot-url">dog-ear.local{shot.src.replace('/guide', '')}</span>
+                </div>
+                <div className="shot-img-wrap">
+                  <img
+                    src={shot.src}
+                    alt={`${shot.title}界面预览`}
+                    width={1440}
+                    height={900}
+                    loading="lazy"
+                    className="block w-full"
+                  />
+                </div>
+                <figcaption className="shot-caption">
+                  <span className="font-serif text-[15px] tracking-[0.04em] text-[#f4ede0]">{shot.title}</span>
+                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[#aebadb]/55">
+                    {shot.desc}
+                  </span>
+                </figcaption>
+              </figure>
+            </Reveal>
           ))}
         </div>
       </section>
@@ -247,67 +290,80 @@ const Manual = () => {
       <section className="mb-12">
         <SectionTitle title="设置与数据" subtitle="Settings & Data" />
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          <Card className="p-5" elevated>
-            <KeyRound className="mb-3 h-4 w-4 text-accent-dark" strokeWidth={2} />
-            <h3 className="mb-2 font-serif text-base text-primary">API Key 只存本地</h3>
-            <p className="text-sm leading-relaxed text-gray-500">
-              浏览器直接请求服务商，不经过中间服务器；敏感信息仅保存在当前浏览器。
-            </p>
-          </Card>
-          <Card className="p-5" elevated>
-            <RefreshCw className="mb-3 h-4 w-4 text-accent-dark" strokeWidth={2} />
-            <h3 className="mb-2 font-serif text-base text-primary">模型目录自动同步</h3>
-            <p className="text-sm leading-relaxed text-gray-500">
-              从服务商拉取最新模型 ID，缓存 24h，也可在设置里手动刷新；失败自动回退内置列表。
-            </p>
-          </Card>
-          <Card className="p-5" elevated>
-            <Database className="mb-3 h-4 w-4 text-accent-dark" strokeWidth={2} />
-            <h3 className="mb-2 font-serif text-base text-primary">数据在本机</h3>
-            <p className="text-sm leading-relaxed text-gray-500">
-              工作区、题库、错题、打卡都存在浏览器里；换设备不会自动同步，请自行备份。
-            </p>
-          </Card>
+          {[
+            {
+              icon: KeyRound,
+              title: 'API Key 只存本地',
+              desc: '浏览器直接请求服务商，不经过中间服务器；敏感信息仅保存在当前浏览器。'
+            },
+            {
+              icon: RefreshCw,
+              title: '模型目录自动同步',
+              desc: '从服务商拉取最新模型 ID，缓存 24h，也可在设置里手动刷新；失败自动回退内置列表。'
+            },
+            {
+              icon: Database,
+              title: '数据在本机',
+              desc: '工作区、题库、错题、打卡都存在浏览器里；换设备不会自动同步，请自行备份。'
+            }
+          ].map((item, idx) => {
+            const Icon = item.icon;
+            return (
+              <Reveal key={item.title} delay={idx * 80}>
+                <Card hover className="feature-card h-full p-5" elevated>
+                  <span className="feature-icon mb-3">
+                    <Icon className="h-4 w-4" strokeWidth={1.8} />
+                  </span>
+                  <h3 className="mb-2 font-serif text-base tracking-[0.04em] text-[#f4ede0]">{item.title}</h3>
+                  <p className="text-sm leading-relaxed text-[#aebadb]/70">{item.desc}</p>
+                </Card>
+              </Reveal>
+            );
+          })}
         </div>
       </section>
 
       {/* FAQ */}
       <section className="mb-12">
         <SectionTitle title="常见问题" subtitle="FAQ" />
-        <div className="divide-y-2 divide-primary/10 border-y-2 border-primary bg-white">
-          {FAQ.map((item) => (
-            <details key={item.q} className="group px-5 py-4">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-serif text-sm text-primary">
-                {item.q}
-                <span className="faq-plus font-mono text-gray-400">+</span>
-              </summary>
-              <p className="mt-3 max-w-3xl text-sm leading-relaxed text-gray-500">{item.a}</p>
-            </details>
+        <div className="space-y-3">
+          {FAQ.map((item, idx) => (
+            <Reveal key={item.q} delay={Math.min(idx * 50, 200)}>
+              <details className="faq-item group">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-serif text-[15px] tracking-[0.03em] text-[#f4ede0]">
+                  {item.q}
+                  <span className="faq-plus font-mono text-[#e3cd9c]/50">+</span>
+                </summary>
+                <p className="mt-3 max-w-3xl text-sm leading-relaxed text-[#aebadb]/70">{item.a}</p>
+              </details>
+            </Reveal>
           ))}
         </div>
       </section>
 
       {/* 底部 CTA */}
-      <Card className="relative overflow-hidden p-6 sm:p-8" elevated>
-        <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-3">
-            <ShieldCheck className="mt-0.5 h-5 w-5 flex-shrink-0 text-accent-dark" strokeWidth={1.8} />
-            <p className="max-w-xl text-sm leading-relaxed text-gray-600">
-              所有内容都保存在本机浏览器；示例数据随时可以清空。准备好了，就上传第一份资料吧。
-            </p>
+      <Reveal>
+        <Card className="relative overflow-hidden p-6 sm:p-8" elevated>
+          <div className="relative z-[1] flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-3">
+              <ShieldCheck className="mt-0.5 h-5 w-5 flex-shrink-0 text-[#e6cf9a]" strokeWidth={1.8} />
+              <p className="max-w-xl text-sm leading-relaxed text-[#aebadb]/75">
+                所有内容都保存在本机浏览器；示例数据随时可以清空。准备好了，就上传第一份资料吧。
+              </p>
+            </div>
+            <div className="flex flex-shrink-0 gap-3">
+              <Button onClick={() => navigate('/upload')}>
+                <Upload className="h-4 w-4" />
+                上传资料
+              </Button>
+              <Button variant="secondary" onClick={() => navigate('/settings')}>
+                <Settings className="h-4 w-4" />
+                配置 AI
+              </Button>
+            </div>
           </div>
-          <div className="flex flex-shrink-0 gap-3">
-            <Button onClick={() => navigate('/upload')}>
-              <Upload className="h-4 w-4" />
-              上传资料
-            </Button>
-            <Button variant="secondary" onClick={() => navigate('/settings')}>
-              <Settings className="h-4 w-4" />
-              配置 AI
-            </Button>
-          </div>
-        </div>
-      </Card>
+        </Card>
+      </Reveal>
     </div>
   );
 };

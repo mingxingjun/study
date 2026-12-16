@@ -78,7 +78,7 @@ function RouteSkeleton() {
 
 /**
  * 页面切换动画包装器
- * 路由变化时内容区淡入 + 轻微上移，同时保证移动端顶栏留白
+ * 路由变化时内容区淡入 + 轻微上移 + 柔焦散开，同时保证移动端顶栏留白
  */
 function PageTransition({ children }) {
   const { pathname } = useLocation();
@@ -94,16 +94,18 @@ function PageTransition({ children }) {
     }
 
     // will-change 只在动画期间存在，结束后立刻移除，避免长期占用合成层
-    mainRef.current.style.willChange = 'opacity, transform';
+    mainRef.current.style.willChange = 'opacity, transform, filter';
 
     const anim = animate(mainRef.current, {
       opacity: [0, 1],
-      y: [10, 0],
-      duration: 320,
-      ease: 'outCubic',
+      y: [14, 0],
+      scale: [0.992, 1],
+      duration: 520,
+      ease: 'outExpo',
       onComplete: () => {
         if (!mainRef.current) return;
         mainRef.current.style.transform = '';
+        mainRef.current.style.opacity = '';
         mainRef.current.style.willChange = '';
       }
     });
@@ -129,11 +131,48 @@ function App() {
     prefetchRoutesIdle(['/quiz', '/upload']);
   }, []);
 
+  // 全站指针环境：鼠标聚光 + 卡片聚光（一处监听，节流到 rAF）
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    if (!window.matchMedia('(hover: hover)').matches) return undefined;
+
+    let raf = 0;
+    let nx = window.innerWidth * 0.5;
+    let ny = window.innerHeight * 0.35;
+    let card = null;
+
+    const apply = () => {
+      raf = 0;
+      const root = document.documentElement;
+      root.style.setProperty('--pointer-x', `${nx}px`);
+      root.style.setProperty('--pointer-y', `${ny}px`);
+      if (card && card.isConnected) {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${nx - rect.left}px`);
+        card.style.setProperty('--my', `${ny - rect.top}px`);
+      }
+    };
+
+    const onMove = (e) => {
+      nx = e.clientX;
+      ny = e.clientY;
+      card = e.target instanceof Element ? e.target.closest('.paper-card') : null;
+      if (!raf) raf = requestAnimationFrame(apply);
+    };
+
+    window.addEventListener('pointermove', onMove, { passive: true });
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, []);
+
   return (
     <Router>
       <ScrollToTop />
       <div className="min-h-screen bg-transparent">
         <StarSky />
+        <div className="cursor-glow" aria-hidden="true" />
         <a href="#main" className="skip-link">跳到主要内容</a>
         <RouteProgress />
         <Navbar />
