@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
     Key,
     ExternalLink,
@@ -14,7 +14,8 @@ import {
     Sparkles,
     ShieldCheck,
     RefreshCw,
-    Loader2
+    Loader2,
+    Bot
 } from 'lucide-react';
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
@@ -322,6 +323,29 @@ const Settings = () => {
         setShowKeys((prev) => ({ ...prev, [agentId]: !prev[agentId] }));
     };
 
+    /**
+     * 从服务商选择页跳转而来时，为第一个尚未配置服务商的助手预选该服务商
+     */
+    const [searchParams] = useSearchParams();
+    const prefillRef = useRef(false);
+    useEffect(() => {
+        if (prefillRef.current) return;
+        const providerId = searchParams.get('provider');
+        if (!providerId) return;
+        const provider = getProviderById(providerId);
+        if (!provider) return;
+        prefillRef.current = true;
+        const firstAgent = agentMeta.find((agent) => !aiConfig?.[agent.id]?.providerId);
+        if (!firstAgent) return;
+        const current = aiConfig?.[firstAgent.id] || {
+            providerId: '',
+            modelId: '',
+            apiKey: ''
+        };
+        setAIConfig(firstAgent.id, { ...current, providerId, modelId: '' });
+        setActivePreset(null);
+    }, [searchParams, aiConfig, setAIConfig]);
+
     const aiStatus = useAIStatus();
     const statusVisible = aiStatus.message && (Date.now() - aiStatus.timestamp < 8000);
 
@@ -339,12 +363,20 @@ const Settings = () => {
                 <p className="max-w-2xl text-base leading-relaxed text-gray-500">
                     统一管理三位 AI 学习助手的服务商、模型与 API Key。主 AI 配置完整后会自动启用真实 AI，无需手动切换。
                 </p>
-                <p className="mt-3">
+                <p className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
                     <Link
                         to="/manual"
                         className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-gray-500 transition-colors hover:text-primary"
                     >
                         第一次使用？查看 使用手册与效果展示
+                        <ArrowRight className="h-3 w-3" />
+                    </Link>
+                    <Link
+                        to="/providers"
+                        className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-accent-dark transition-colors hover:text-primary"
+                    >
+                        <Bot className="h-3 w-3" />
+                        浏览全部 AI 服务商
                         <ArrowRight className="h-3 w-3" />
                     </Link>
                 </p>
@@ -542,9 +574,13 @@ const Settings = () => {
                                     <label className="text-sm font-medium text-gray-700">
                                         AI 服务商
                                     </label>
-                                    <span className="text-[10px] font-mono text-gray-400 uppercase tracking-wider">
-                                        Provider
-                                    </span>
+                                    <Link
+                                        to="/providers"
+                                        className="inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-gray-400 transition-colors hover:text-accent-dark"
+                                    >
+                                        查看全部服务商
+                                        <ArrowRight className="h-3 w-3" />
+                                    </Link>
                                 </div>
                                 <div className="relative">
                                     <select
@@ -808,9 +844,13 @@ const Settings = () => {
                                     <label className="text-sm font-medium text-gray-700">
                                         AI 服务商
                                     </label>
-                                    <span className="text-[10px] font-mono text-gray-400 uppercase tracking-wider">
-                                        Provider
-                                    </span>
+                                    <Link
+                                        to="/providers"
+                                        className="inline-flex items-center gap-1 text-[10px] font-mono uppercase tracking-wider text-gray-400 transition-colors hover:text-accent-dark"
+                                    >
+                                        查看全部服务商
+                                        <ArrowRight className="h-3 w-3" />
+                                    </Link>
                                 </div>
                                 <div className="relative">
                                     <select

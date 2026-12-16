@@ -10,12 +10,13 @@ import {
   Settings,
   Menu,
   X,
-  ArrowUpRight
+  ArrowUpRight,
+  Bot
 } from 'lucide-react';
 import BrandMark from '../ui/BrandMark';
 import { prefetchRoute } from '../../router/pages';
 
-/* 一级导航聚焦学习闭环：今日 → 上传 → 题库 → 刷题 → 错题 → 督学
+/* 一级导航聚焦学习闭环：今日 → 上传 → 题库 → 刷题 → 错题 → 督学 → 服务商
    设置留在右侧圆章里，移动端抽屉保留完整目录 */
 const NAV_ITEMS = [
   { path: '/', label: '首页', en: 'Today', icon: LayoutDashboard },
@@ -23,10 +24,11 @@ const NAV_ITEMS = [
   { path: '/question-bank', label: '题库', en: 'Library', icon: BookMarked },
   { path: '/quiz', label: '刷题', en: 'Practice', icon: BookOpen },
   { path: '/wrong-book', label: '错题本', en: 'Mistakes', icon: BookX },
-  { path: '/supervise', label: '督学', en: 'Focus', icon: Clock }
+  { path: '/supervise', label: '督学', en: 'Focus', icon: Clock },
+  { path: '/providers', label: '服务商', en: 'Providers', icon: Bot }
 ];
 
-/* 移动端抽屉保留完整目录（含上传与设置） */
+/* 移动端抽屉保留完整目录（含上传、服务商与设置） */
 const DRAWER_ITEMS = [
   { path: '/', label: '首页', en: 'Today', icon: LayoutDashboard },
   { path: '/upload', label: '上传资料', en: 'Archive', icon: Upload },
@@ -34,6 +36,7 @@ const DRAWER_ITEMS = [
   { path: '/quiz', label: '刷题', en: 'Practice', icon: BookOpen },
   { path: '/wrong-book', label: '错题本', en: 'Mistakes', icon: BookX },
   { path: '/supervise', label: '督学', en: 'Focus', icon: Clock },
+  { path: '/providers', label: 'AI 服务商', en: 'Providers', icon: Bot },
   { path: '/settings', label: '设置', en: 'Settings', icon: Settings }
 ];
 

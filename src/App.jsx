@@ -2,13 +2,14 @@ import { BrowserRouter as Router, Routes, Route, useLocation, useNavigationType 
 import { Suspense, useEffect, useRef } from 'react';
 import { animate, utils } from 'animejs';
 import Navbar from './components/layout/Navbar';
+import StarSky from './components/layout/StarSky';
 import ErrorBoundary from './components/ErrorBoundary';
 import { pages, prefetchRoutesIdle } from './router/pages';
 import useReducedMotion from './hooks/useReducedMotion';
 
 const { '/': Dashboard, '/upload': Upload, '/quiz': Quiz, '/wrong-book': WrongBook,
   '/question-bank': QuestionBank, '/supervise': Supervise, '/settings': Settings,
-  '/manual': Manual, '*': NotFound } = pages;
+  '/manual': Manual, '/providers': Providers, '*': NotFound } = pages;
 
 function RouteProgress() {
   const { pathname } = useLocation();
@@ -132,10 +133,11 @@ function App() {
     <Router>
       <ScrollToTop />
       <div className="min-h-screen bg-transparent">
+        <StarSky />
         <a href="#main" className="skip-link">跳到主要内容</a>
         <RouteProgress />
         <Navbar />
-        <div>
+        <div className="relative z-10">
           <ErrorBoundary>
             <PageTransition>
               <Routes>
@@ -147,6 +149,7 @@ function App() {
                 <Route path="/supervise" element={<Supervise />} />
                 <Route path="/settings" element={<Settings />} />
                 <Route path="/manual" element={<Manual />} />
+                <Route path="/providers" element={<Providers />} />
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </PageTransition>

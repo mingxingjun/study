@@ -1,563 +1,515 @@
 /**
  * @file AI 服务商配置文件
- * @description 定义 「折角」 应用支持的所有 AI 服务商、可用模型、
- *              预设组合方案及默认 Agent 配置。所有服务商均提供 OpenAI 兼容接口，
- *              便于统一调用。数据更新于 2026 年 7 月 24 日，源自各平台官方文档与搜索核实。
- *              共包含 18 个服务商：12 个直营平台 + 6 个聚合平台。
+ * @description 定义「折角」支持的所有 AI 服务商、可用模型、预设组合与默认 Agent 配置。
+ *              数据核对日期：2026-12-16。
+ *
+ * 核对来源（均已实际访问 / 检索）：
+ * - 各服务商官方文档 / 官方模型页 / 官方定价页
+ * - 腾讯云 TokenHub 模型列表（2026-12-15 更新版本）
+ * - 七牛云 AI 模型广场（线上 /models 接口返回 97 个模型）
+ * - DeepSeek 官方定价页、智谱模型概览、Moonshot 官方定价页、阿里云百炼模型页
+ * - OpenRouter 公开模型目录（作为交叉核对，尤其是 OpenAI / Anthropic / Gemini 官方页
+ *   在本机网络被 WAF 或超时拦截时）
+ *
+ * 说明：模型列表只收录本次核对过、且当前在售/可用的主力模型；已下线或无法核实的
+ *      服务商（旧版中的 nonlinear / bumoai / weelinking）已移除。价格与免费额度以
+ *      服务商控制台实时页面为准。
  */
 
 /**
- * 单个 AI 模型定义
  * @typedef {Object} AiModel
- * @property {string} id            - 模型 ID（API 调用时使用）
- * @property {string} name          - 模型显示名称
- * @property {string} description   - 模型简要描述
- * @property {boolean} isFree       - 是否免费
- * @property {number} contextLength - 上下文窗口大小（单位：token）
- * @property {number} maxOutput     - 最大输出长度（单位：token）
- * @property {boolean} [supportsVision] - 是否支持多模态视觉输入（看图解析）
+ * @property {string} id
+ * @property {string} name
+ * @property {string} description
+ * @property {boolean} isFree
+ * @property {number} contextLength
+ * @property {number} maxOutput
+ * @property {boolean} [supportsVision]
  */
 
 /**
- * 单个 AI 服务商定义
  * @typedef {Object} AiProvider
- * @property {string} id                   - 服务商唯一标识
- * @property {string} name                 - 服务商显示名称
- * @property {string} apiBaseUrl           - API 基础地址（OpenAI 兼容端点）
- * @property {string} apiKeyUrl            - 获取 API Key 的地址
- * @property {string} apiKeyGuide          - 获取 API Key 的简要指南
- * @property {boolean} isFree              - 是否提供免费额度
- * @property {boolean} isOpenAICompatible  - 是否使用 OpenAI 兼容接口
- * @property {AiModel[]} models            - 该服务商提供的可用模型列表
+ * @property {string} id
+ * @property {string} name
+ * @property {string} mark             - 单字 / 双字徽标，用于服务商卡片
+ * @property {'direct'|'aggregator'} category
+ * @property {string} websiteUrl
+ * @property {string} apiBaseUrl
+ * @property {string} apiKeyUrl
+ * @property {string} docsUrl
+ * @property {string} apiKeyGuide
+ * @property {string} [sourceNote]     - 数据来源补充说明
+ * @property {boolean} isFree
+ * @property {boolean} isOpenAICompatible
+ * @property {AiModel[]} models
  */
 
-/**
- * 单个 Agent 的配置项
- * @typedef {Object} AgentConfig
- * @property {string} providerId - 服务商 ID
- * @property {string} modelId    - 模型 ID
- * @property {string} apiKey     - API Key（用户填写，敏感信息不硬编码）
- */
-
-/**
- * AI 服务商列表
- * @type {AiProvider[]}
- * @description 包含 17 个服务商，涵盖国内外直营平台与聚合平台，覆盖免费/付费、
- *              通用/推理/多模态等不同场景。价格单位均为人民币（元/百万 Tokens）。
- */
+/** @type {AiProvider[]} */
 export const aiProviders = [
-    // ==================== 直营平台（11 个）====================
-
+    // ==================== 直营平台 ====================
     {
         id: 'deepseek',
         name: 'DeepSeek',
+        mark: 'DS',
+        category: 'direct',
+        websiteUrl: 'https://www.deepseek.com/',
         apiBaseUrl: 'https://api.deepseek.com',
-        apiKeyUrl: 'https://platform.deepseek.com/',
-        apiKeyGuide: '登录 DeepSeek 开放平台 → API Keys → 创建 API Key。旧模型 deepseek-chat/deepseek-reasoner 已于 2026/07/24 正式下线，请使用 V4 系列模型。',
+        apiKeyUrl: 'https://platform.deepseek.com/api_keys',
+        docsUrl: 'https://api-docs.deepseek.com/zh-cn/',
+        apiKeyGuide: '登录 DeepSeek 开放平台 → API Keys → 创建 API Key。2026-12 起在售主力为 deepseek-flash（DeepSeek-V4.1-Flash-1214，旧名 deepseek-v4-flash 兼容但已标记退役）与 deepseek-v4-pro（V4-Pro-0813）；旧的 deepseek-chat / deepseek-reasoner / deepseek-r1 已下线。',
         isFree: false,
         isOpenAICompatible: true,
         models: [
             {
-                id: 'deepseek-v4-flash',
-                name: 'DeepSeek V4 Flash',
-                description: '快速高效，默认开启思维链；输入¥1/M，输出¥2/M tokens',
+                id: 'deepseek-flash',
+                name: 'DeepSeek V4.1 Flash',
+                description: '1M 上下文 / 最大输出 384K，支持图片理解与思考模式；高峰 $0.30 / $1.20，空闲时段半价（每百万 tokens）',
                 isFree: false,
                 contextLength: 1000000,
-                maxOutput: 384000
+                maxOutput: 384000,
+                supportsVision: true
             },
             {
                 id: 'deepseek-v4-pro',
                 name: 'DeepSeek V4 Pro',
-                description: '旗舰模型，推理能力最强；输入~¥3/M，输出~¥12/M tokens',
+                description: '旗舰推理模型，1M 上下文 / 最大输出 384K，纯文本；高峰 $1.32 / $3.96，空闲时段半价（每百万 tokens）',
                 isFree: false,
                 contextLength: 1000000,
-                maxOutput: 384000
-            },
-            {
-                id: 'deepseek-r1',
-                name: 'DeepSeek R1',
-                description: '推理模型，适合复杂逻辑问题；输入~¥1/M，输出~¥2/M tokens',
-                isFree: false,
-                contextLength: 1000000,
-                maxOutput: 16384
+                maxOutput: 384000,
+                supportsVision: false
             }
         ]
     },
     {
         id: 'zhipu',
         name: '智谱 GLM',
+        mark: 'GLM',
+        category: 'direct',
+        websiteUrl: 'https://www.bigmodel.cn/',
         apiBaseUrl: 'https://open.bigmodel.cn/api/paas/v4',
-        apiKeyUrl: 'https://open.bigmodel.cn/',
-        apiKeyGuide: '注册智谱开放平台 BigModel.cn → API Keys → 创建 API Key。GLM-4.7-Flash 与 GLM-4V-Flash 均完全免费无限调用。',
+        apiKeyUrl: 'https://open.bigmodel.cn/usercenter/proj-mgmt/apikeys',
+        docsUrl: 'https://docs.bigmodel.cn/cn/guide/start/model-overview',
+        apiKeyGuide: '登录智谱开放平台 → API Keys → 创建 API Key。2026-12 主力为 GLM-5.4 / GLM-5.3 系列；GLM-4.7-Flash 与 GLM-4.6V-Flash 可免费使用。',
         isFree: true,
         isOpenAICompatible: true,
         models: [
             {
-                id: 'glm-4.7-flash',
-                name: 'GLM-4.7-Flash',
-                description: '完全免费！混合思考模型，替代 GLM-4.5-Flash，200K 上下文',
-                isFree: true,
-                contextLength: 200000,
-                maxOutput: 8192
-            },
-            {
-                id: 'glm-4v-flash',
-                name: 'GLM-4V-Flash',
-                description: '完全免费！智谱首款免费多模态视觉模型，支持图像理解、OCR、图表解析，适合文档图片识别',
-                isFree: true,
-                contextLength: 200000,
-                maxOutput: 1024,
-                supportsVision: true
-            },
-            {
-                id: 'glm-4-plus',
-                name: 'GLM-4-Plus',
-                description: '长上下文旗舰，支持视觉理解；输入¥5/M，输出¥5/M tokens',
-                isFree: false,
-                contextLength: 128000,
-                maxOutput: 4096,
-                supportsVision: true
-            },
-            {
-                id: 'glm-5.1',
-                name: 'GLM-5.1',
-                description: '2026 新一代旗舰，编程与推理能力大幅提升',
-                isFree: false,
-                contextLength: 200000,
-                maxOutput: 8192
-            },
-            {
-                id: 'glm-5.2',
-                name: 'GLM-5.2',
-                description: '2026 最新旗舰，SWE-bench 第一梯队，Coding 能力领先',
-                isFree: false,
-                contextLength: 200000,
-                maxOutput: 8192
-            },
-            {
-                id: 'glm-4-long',
-                name: 'GLM-4-Long',
-                description: '超长文本模型，128K-1M 上下文；输入¥1/M，输出¥1/M tokens',
+                id: 'glm-5.4',
+                name: 'GLM-5.4',
+                description: '最新旗舰，首款 Loop Transformer，新增视觉理解；1M 上下文 / 128K 输出；¥8 / ¥28（每百万 tokens）',
                 isFree: false,
                 contextLength: 1000000,
-                maxOutput: 8192
+                maxOutput: 131072,
+                supportsVision: true
             },
             {
-                id: 'glm-4-flashx',
-                name: 'GLM-4-FlashX',
-                description: '极速轻量模型；输入¥0.1/M，输出¥0.1/M tokens',
+                id: 'glm-5.3',
+                name: 'GLM-5.3',
+                description: '编程与智能体旗舰，1M 上下文 / 128K 输出；¥8 / ¥28（每百万 tokens）',
                 isFree: false,
-                contextLength: 128000,
-                maxOutput: 4096
+                contextLength: 1000000,
+                maxOutput: 131072,
+                supportsVision: false
             },
             {
-                id: 'glm-z1-air',
-                name: 'GLM-Z1-Air',
-                description: '推理模型，深度思考；输入¥0.5/M，输出¥0.5/M tokens',
+                id: 'glm-5.3-flash',
+                name: 'GLM-5.3-Flash',
+                description: '原生多模态，1M 上下文 / 128K 输出；¥0.8 / ¥2.8，缓存命中 ¥0.23（每百万 tokens）',
                 isFree: false,
-                contextLength: 128000,
-                maxOutput: 8192
+                contextLength: 1000000,
+                maxOutput: 131072,
+                supportsVision: true
+            },
+            {
+                id: 'glm-5.3-flashx',
+                name: 'GLM-5.3-FlashX',
+                description: '极速版，1M 上下文 / 128K 输出，约 200 tokens/s；¥2 / ¥7（每百万 tokens）',
+                isFree: false,
+                contextLength: 1000000,
+                maxOutput: 131072,
+                supportsVision: true
+            },
+            {
+                id: 'glm-4.7-flash',
+                name: 'GLM-4.7-Flash',
+                description: '免费文本模型，适合零成本体验出题、讲解与督学',
+                isFree: true,
+                contextLength: 131072,
+                maxOutput: 131072,
+                supportsVision: false
+            },
+            {
+                id: 'glm-4.6v-flash',
+                name: 'GLM-4.6V-Flash',
+                description: '免费视觉模型，用于图片解析与多模态问答',
+                isFree: true,
+                contextLength: 131072,
+                maxOutput: 131072,
+                supportsVision: true
             }
         ]
     },
     {
         id: 'qwen',
         name: '阿里通义千问',
+        mark: 'QW',
+        category: 'direct',
+        websiteUrl: 'https://help.aliyun.com/zh/model-studio/models',
         apiBaseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
         apiKeyUrl: 'https://bailian.console.aliyun.com/',
-        apiKeyGuide: '登录阿里云百炼平台 → 右上角 API-KEY 管理 → 创建 API Key。新用户赠送 7000 万+ Tokens。',
+        docsUrl: 'https://help.aliyun.com/zh/model-studio/models',
+        apiKeyGuide: '登录阿里云百炼控制台 → 应用/API-KEY 管理 → 创建 API Key。新用户通常可在控制台领取各模型的免费额度（以百炼页面为准）。',
         isFree: true,
         isOpenAICompatible: true,
         models: [
             {
-                id: 'qwen-turbo',
-                name: 'Qwen-Turbo',
-                description: '免费 100 万 Token/月，支持 100 万长上下文，日常任务首选',
-                isFree: true,
+                id: 'qwen4-max',
+                name: 'Qwen4-Max',
+                description: '多模态旗舰，支持文本 / 图片 / 视频输入；1M 上下文 / 128K 输出；¥10 / ¥30（每百万 tokens），新用户 90 天内支持 100 万 tokens 免费',
+                isFree: false,
                 contextLength: 1000000,
-                maxOutput: 8192
-            },
-            {
-                id: 'qwen3.6-flash',
-                name: 'Qwen3.6-Flash',
-                description: '极速版，适合高并发场景；输入~¥0.3/M，输出~¥0.6/M tokens',
-                isFree: false,
-                contextLength: 128000,
-                maxOutput: 8192
-            },
-            {
-                id: 'qwen3.6-plus',
-                name: 'Qwen3.6-Plus',
-                description: '多模态智能体模型，支持文图视频输入；输入~¥2/M，输出~¥12/M tokens',
-                isFree: false,
-                contextLength: 256000,
-                maxOutput: 8192,
+                maxOutput: 131072,
                 supportsVision: true
             },
             {
-                id: 'qwen3-max',
-                name: 'Qwen3-Max',
-                description: '通义旗舰，综合能力强；输入~¥5/M，输出~¥20/M tokens',
+                id: 'qwen3.8-max',
+                name: 'Qwen3.8-Max',
+                description: '3.8 代旗舰，1M 上下文 / 128K 输出，多模态输入',
                 isFree: false,
-                contextLength: 256000,
-                maxOutput: 16384
+                contextLength: 1000000,
+                maxOutput: 131072,
+                supportsVision: true
             },
             {
-                id: 'qwen3.7-max',
-                name: 'Qwen3.7-Max',
-                description: '2026 年 5 月最新旗舰，Arena 盲测国产第一，支持工具调用',
+                id: 'qwen3.8-flash',
+                name: 'Qwen3.8-Flash',
+                description: '快速低成本，1M 上下文 / 128K 输出，支持视觉理解',
                 isFree: false,
-                contextLength: 256000,
-                maxOutput: 16384
+                contextLength: 1000000,
+                maxOutput: 131072,
+                supportsVision: true
             },
             {
-                id: 'qwen-long',
-                name: 'Qwen-Long',
-                description: '超长文本模型，1000 万上下文；输入~¥0.5/M，输出~¥2/M tokens',
+                id: 'qwen3.7-plus',
+                name: 'Qwen3.7-Plus',
+                description: '性能 / 速度 / 成本均衡，1M 上下文，支持视觉理解',
                 isFree: false,
-                contextLength: 10000000,
-                maxOutput: 8192
+                contextLength: 1000000,
+                maxOutput: 131072,
+                supportsVision: true
+            },
+            {
+                id: 'qwen3.7-flash',
+                name: 'Qwen3.7-Flash',
+                description: '轻量高速，1M 上下文，适合高频出题与批改',
+                isFree: false,
+                contextLength: 1000000,
+                maxOutput: 65536,
+                supportsVision: true
             }
         ]
     },
     {
         id: 'moonshot',
         name: 'Moonshot Kimi',
+        mark: 'KM',
+        category: 'direct',
+        websiteUrl: 'https://platform.kimi.com/',
         apiBaseUrl: 'https://api.moonshot.cn/v1',
-        apiKeyUrl: 'https://platform.moonshot.cn/',
-        apiKeyGuide: '注册 Moonshot 开放平台 → 左侧 API Key 管理 → 创建。K3 为 2026/7/17 发布的最新旗舰（2.8万亿参数），缓存命中输入仅¥2/M。',
+        apiKeyUrl: 'https://platform.kimi.com/console/api-keys',
+        docsUrl: 'https://platform.kimi.com/docs',
+        apiKeyGuide: '登录 Kimi 开放平台（platform.kimi.com）→ API Keys → 新建 API Key。当前主力为 Kimi K3.1 Pro / K3.1 Pro HighSpeed / K3；K2 系列将于 2026 年 12 月底全面下线。',
         isFree: false,
         isOpenAICompatible: true,
         models: [
             {
+                id: 'kimi-k3.1-pro',
+                name: 'Kimi K3.1 Pro',
+                description: '旗舰长程编程与知识工作模型，1M 上下文，支持图片 / 视频理解；¥13 / ¥68，缓存命中 ¥1.30（每百万 tokens）',
+                isFree: false,
+                contextLength: 1048576,
+                maxOutput: 262144,
+                supportsVision: true
+            },
+            {
+                id: 'kimi-k3.1-pro-highspeed',
+                name: 'Kimi K3.1 Pro HighSpeed',
+                description: 'K3.1 Pro 的高速版，输出约 2–3 倍速；¥26 / ¥136，缓存命中 ¥1.30（每百万 tokens）',
+                isFree: false,
+                contextLength: 1048576,
+                maxOutput: 262144,
+                supportsVision: true
+            },
+            {
                 id: 'kimi-k3',
                 name: 'Kimi K3',
-                description: '2026/7/17 发布，2.8万亿参数开源旗舰，100万上下文，编程榜单登顶；缓存命中输入¥2/M，未命中¥20/M，输出¥100/M',
+                description: '上一代旗舰，1M 上下文，支持多模态输入；¥20 / ¥100，缓存命中 ¥2.00（每百万 tokens）',
                 isFree: false,
-                contextLength: 1000000,
-                maxOutput: 16384,
+                contextLength: 1048576,
+                maxOutput: 262144,
                 supportsVision: true
-            },
-            {
-                id: 'kimi-k2.5',
-                name: 'Kimi K2.5',
-                description: '多模态旗舰，支持视觉输入与思维链，256K 上下文',
-                isFree: false,
-                contextLength: 256000,
-                maxOutput: 8192,
-                supportsVision: true
-            },
-            {
-                id: 'kimi-k2.6',
-                name: 'Kimi K2.6',
-                description: '2026 年最新旗舰，长文本与 Agentic Coding 升级；命中缓存输入¥1.10/M，未命中¥6.50/M，输出¥27/M',
-                isFree: false,
-                contextLength: 256000,
-                maxOutput: 8192
-            },
-            {
-                id: 'kimi-k2-turbo',
-                name: 'Kimi K2 Turbo',
-                description: '加速版，适合高并发场景，性价比优',
-                isFree: false,
-                contextLength: 128000,
-                maxOutput: 8192
-            },
-            {
-                id: 'moonshot-v1-8k',
-                name: 'Moonshot V1 8K',
-                description: '经典模型，稳定可靠；输入¥12/M，输出¥12/M tokens',
-                isFree: false,
-                contextLength: 8000,
-                maxOutput: 8192
-            },
-            {
-                id: 'moonshot-v1-128k',
-                name: 'Moonshot V1 128K',
-                description: '经典长文本模型，128K 上下文',
-                isFree: false,
-                contextLength: 128000,
-                maxOutput: 8192
             }
         ]
     },
     {
         id: 'doubao',
-        name: '火山豆包',
+        name: '字节豆包',
+        mark: 'DB',
+        category: 'direct',
+        websiteUrl: 'https://www.volcengine.com/product/ark',
         apiBaseUrl: 'https://ark.cn-beijing.volces.com/api/v3',
-        apiKeyUrl: 'https://console.volcengine.com/ark',
-        apiKeyGuide: '火山引擎控制台 → 方舟 → 创建推理接入点（选择模型）→ API Key 管理 → 创建密钥。Seed-Evolving 为持续迭代模型（每月2-4次升级，统一 Model ID 免迁移），Seed-2.0-Lite 每月 100 万 Token 永久免费！注意：需先创建"推理接入点"获得 endpoint ID，将其作为模型 ID 使用。',
+        apiKeyUrl: 'https://console.volcengine.com/ark/region:ark+cn-beijing/apiKey',
+        docsUrl: 'https://www.volcengine.com/docs/82379',
+        apiKeyGuide: '登录火山引擎控制台 → 火山方舟 → API Key 管理 → 创建 API Key。模型 ID 使用方舟的带日期版本号；新用户可在方舟模型广场领取免费推理额度（以控制台为准）。',
         isFree: true,
         isOpenAICompatible: true,
         models: [
             {
+                id: 'doubao-seed-2-2-turbo-261215',
+                name: 'Doubao Seed 2.2 Turbo',
+                description: '最新 2.2 代高速模型，1M 上下文 / 256K 输出，支持深度思考、多模态理解与工具调用',
+                isFree: false,
+                contextLength: 1024000,
+                maxOutput: 262144,
+                supportsVision: true
+            },
+            {
+                id: 'doubao-seed-2-1-pro-260915',
+                name: 'Doubao Seed 2.1 Pro',
+                description: '2.1 Pro 旗舰，1M 上下文 / 256K 输出，多模态理解与工具调用',
+                isFree: false,
+                contextLength: 1024000,
+                maxOutput: 262144,
+                supportsVision: true
+            },
+            {
+                id: 'doubao-seed-2-1-lite-260915',
+                name: 'Doubao Seed 2.1 Lite',
+                description: '2.1 Lite，三模态理解，1M 上下文 / 256K 输出，高性价比',
+                isFree: false,
+                contextLength: 1024000,
+                maxOutput: 262144,
+                supportsVision: true
+            },
+            {
+                id: 'doubao-seed-2-1-turbo-260628',
+                name: 'Doubao Seed 2.1 Turbo',
+                description: '2.1 Turbo，256K 上下文 / 256K 输出，速度优先',
+                isFree: false,
+                contextLength: 262144,
+                maxOutput: 262144,
+                supportsVision: true
+            },
+            {
                 id: 'doubao-seed-evolving',
                 name: 'Doubao Seed Evolving',
-                description: '永远最新的模型卡片，聚焦 Coding/Agent，每月2-4次高频迭代，统一 Model ID 零迁移成本，1M 上下文',
+                description: 'Coding & Agent 模型，1M 上下文 / 256K 输出，周级持续进化；非音频输入 ¥3 / 输出 ¥15（每百万 tokens）',
                 isFree: false,
-                contextLength: 1000000,
-                maxOutput: 16384,
+                contextLength: 1024000,
+                maxOutput: 262144,
                 supportsVision: true
-            },
-            {
-                id: 'doubao-seed-2.1-turbo',
-                name: 'Doubao Seed 2.1 Turbo',
-                description: '2026/6 轻量版，响应快，适合高并发场景',
-                isFree: false,
-                contextLength: 128000,
-                maxOutput: 8192
-            },
-            {
-                id: 'doubao-seed-2.1-pro',
-                name: 'Doubao Seed 2.1 Pro',
-                description: '2026 年 6 月旗舰，多模态推理',
-                isFree: false,
-                contextLength: 256000,
-                maxOutput: 8192,
-                supportsVision: true
-            },
-            {
-                id: 'doubao-seed-2.0-pro',
-                name: 'Doubao Seed 2.0 Pro',
-                description: '旗舰模型，多模态；输入¥3.2/M，输出¥16/M tokens',
-                isFree: false,
-                contextLength: 128000,
-                maxOutput: 8192,
-                supportsVision: true
-            },
-            {
-                id: 'doubao-seed-2.0-code',
-                name: 'Doubao Seed 2.0 Code',
-                description: '代码专用模型，接近 Claude 能力',
-                isFree: false,
-                contextLength: 128000,
-                maxOutput: 16384
-            },
-            {
-                id: 'doubao-seed-2.0-lite',
-                name: 'Doubao Seed 2.0 Lite',
-                description: '100 万/月永久免费！输入¥0.6/M，输出¥3.66/M tokens',
-                isFree: true,
-                contextLength: 128000,
-                maxOutput: 8192
-            },
-            {
-                id: 'doubao-seed-2.0-mini',
-                name: 'Doubao Seed 2.0 Mini',
-                description: '轻量高速版；输入¥0.2/M，输出¥2/M tokens',
-                isFree: false,
-                contextLength: 32000,
-                maxOutput: 8192
-            },
-            {
-                id: 'doubao-seed-1.6-flash',
-                name: 'Doubao Seed 1.6 Flash',
-                description: '价格最低梯队；输入¥0.075/M，输出~¥0.3/M tokens',
-                isFree: false,
-                contextLength: 32000,
-                maxOutput: 8192
-            },
-            {
-                id: 'doubao-1.5-pro-32k',
-                name: 'Doubao 1.5 Pro 32K',
-                description: '成熟稳定的旗舰模型，32K 上下文',
-                isFree: false,
-                contextLength: 32000,
-                maxOutput: 8192
-            },
-            {
-                id: 'doubao-1.5-lite-32k',
-                name: 'Doubao 1.5 Lite 32K',
-                description: '轻量高速版，适合简单任务',
-                isFree: false,
-                contextLength: 32000,
-                maxOutput: 4096
             }
         ]
     },
     {
         id: 'hunyuan',
         name: '腾讯混元',
-        apiBaseUrl: 'https://api.hunyuan.cloud.tencent.com/v1',
-        apiKeyUrl: 'https://cloud.tencent.com/product/hunyuan',
-        apiKeyGuide: '登录腾讯云 → 控制台搜索"混元" → API Key 管理 → 创建密钥。Hunyuan-lite 永久免费！',
+        mark: 'HY',
+        category: 'direct',
+        websiteUrl: 'https://cloud.tencent.com/product/tokenhub',
+        apiBaseUrl: 'https://tokenhub.tencentmaas.com/v1',
+        apiKeyUrl: 'https://console.cloud.tencent.com/tokenhub/apikey',
+        docsUrl: 'https://cloud.tencent.com/document/product/1823/130058',
+        apiKeyGuide: '登录腾讯云控制台 → 大模型服务平台 TokenHub → API Key 管理。混元系列已迁移至 TokenHub，OpenAI 兼容端点为 https://tokenhub.tencentmaas.com/v1；新用户可在模型广场领取免费体验包。',
         isFree: true,
         isOpenAICompatible: true,
         models: [
             {
-                id: 'hunyuan-2.0-think',
-                name: 'Hunyuan 2.0 Think',
-                description: '深度思考旗舰；输入¥3.975/M，输出¥15.9/M tokens',
+                id: 'hy4',
+                name: '混元 Hy4',
+                description: 'Hy4 旗舰，1M 上下文 / 64K 输出，支持深度思考、函数调用与图片理解',
                 isFree: false,
-                contextLength: 256000,
-                maxOutput: 8192
+                contextLength: 1000000,
+                maxOutput: 65536,
+                supportsVision: true
             },
             {
-                id: 'hunyuan-2.0-instruct',
-                name: 'Hunyuan 2.0 Instruct',
-                description: '指令模型，响应快；输入¥3.18/M，输出¥7.95/M tokens',
+                id: 'hy4-flash',
+                name: '混元 Hy4 Flash',
+                description: 'Hy4 轻量高速版，1M 上下文 / 64K 输出，支持图片理解',
                 isFree: false,
-                contextLength: 256000,
-                maxOutput: 8192
+                contextLength: 1000000,
+                maxOutput: 65536,
+                supportsVision: true
             },
             {
-                id: 'hunyuan-t1',
-                name: 'Hunyuan T1',
-                description: '推理模型，性价比高；输入¥1/M，输出¥4/M tokens',
+                id: 'hy3',
+                name: '混元 Hy3',
+                description: '上一代主力，256K 上下文 / 128K 输出',
                 isFree: false,
-                contextLength: 128000,
-                maxOutput: 8192
-            },
-            {
-                id: 'hunyuan-turbos',
-                name: 'Hunyuan TurboS',
-                description: '加速版，适合高并发；输入¥0.8/M，输出¥2/M tokens',
-                isFree: false,
-                contextLength: 128000,
-                maxOutput: 8192
-            },
-            {
-                id: 'hunyuan-lite',
-                name: 'Hunyuan Lite',
-                description: '永久免费！适合日常任务和学习测试',
-                isFree: true,
-                contextLength: 256000,
-                maxOutput: 8192
+                contextLength: 262144,
+                maxOutput: 131072,
+                supportsVision: false
             }
         ]
     },
     {
         id: 'minimax',
         name: 'MiniMax',
+        mark: 'MM',
+        category: 'direct',
+        websiteUrl: 'https://platform.minimaxi.com/',
         apiBaseUrl: 'https://api.minimaxi.com/v1',
-        apiKeyUrl: 'https://platform.minimaxi.com/',
-        apiKeyGuide: '注册 MiniMax 开放平台 → API Keys → 创建。M3 为 2026/7/17 WAIC 首发全模态旗舰，混合 API 定价仅 $0.22/M token。',
+        apiKeyUrl: 'https://platform.minimaxi.com/user-center/basic-information/interface-key',
+        docsUrl: 'https://platform.minimax.io/docs/guides/text-generation',
+        apiKeyGuide: '登录 MiniMax 开放平台（国内 platform.minimaxi.com / 海外 platform.minimax.io）→ 接口密钥 → 创建 API Key。国内账号使用 https://api.minimaxi.com/v1，海外账号使用 https://api.minimax.io/v1。',
         isFree: false,
         isOpenAICompatible: true,
         models: [
             {
-                id: 'MiniMax-M3',
-                name: 'MiniMax M3',
-                description: '2026/7/17 WAIC 首发全模态旗舰，混合 API 定价 $0.22/M token，长上下文性价比极高',
+                id: 'MiniMax-M4',
+                name: 'MiniMax-M4',
+                description: '2.74T 原生多模态旗舰，1M 上下文 / 256K 输出，长程编程与智能体任务',
                 isFree: false,
                 contextLength: 1000000,
-                maxOutput: 16384,
+                maxOutput: 262144,
                 supportsVision: true
             },
             {
-                id: 'MiniMax-M2.7',
-                name: 'MiniMax M2.7',
-                description: '2026 旗舰；输入¥2.1/M，输出¥8.4/M tokens',
-                isFree: false,
-                contextLength: 197000,
-                maxOutput: 8192
-            },
-            {
-                id: 'MiniMax-M2.7-highspeed',
-                name: 'MiniMax M2.7 Highspeed',
-                description: '高速版，低延迟；输入¥4.2/M，输出¥16.8/M tokens',
-                isFree: false,
-                contextLength: 197000,
-                maxOutput: 8192
-            },
-            {
-                id: 'MiniMax-M1',
-                name: 'MiniMax M1',
-                description: '推理模型，深度思考，适合复杂逻辑',
+                id: 'MiniMax-M4-Highspeed',
+                name: 'MiniMax-M4 HighSpeed',
+                description: 'M4 的高速版，同性能下输出速度约 2–3 倍，仅按量付费',
                 isFree: false,
                 contextLength: 1000000,
-                maxOutput: 16384
+                maxOutput: 262144,
+                supportsVision: true
+            },
+            {
+                id: 'MiniMax-M3.1-Flash',
+                name: 'MiniMax-M3.1-Flash',
+                description: '前沿多模态编程模型，1M 上下文 / 512K 输出，可调思考深度',
+                isFree: false,
+                contextLength: 1048576,
+                maxOutput: 524288,
+                supportsVision: true
+            },
+            {
+                id: 'MiniMax-M3',
+                name: 'MiniMax-M3',
+                description: '1M 上下文多模态模型，适合长文档与通用问答',
+                isFree: false,
+                contextLength: 1048576,
+                maxOutput: 524288,
+                supportsVision: true
             }
         ]
     },
     {
         id: 'mimo',
         name: '小米 MiMo',
-        apiBaseUrl: 'https://api.mimo.xiaomi.com/v1',
-        apiKeyUrl: 'https://mimo.xiaomi.com/',
-        apiKeyGuide: '前往 Xiaomi MiMo API 开放平台 → 注册 → API Keys → 创建密钥。登录后有专属免费额度。注意：若 API 地址有变更，请以官网文档为准。',
+        mark: 'Mi',
+        category: 'direct',
+        websiteUrl: 'https://mimo.mi.com/',
+        apiBaseUrl: 'https://api.xiaomimimo.com/v1',
+        apiKeyUrl: 'https://mimo.mi.com/',
+        docsUrl: 'https://mimo.mi.com/',
+        apiKeyGuide: '登录小米 MiMo 开放平台（mimo.mi.com）→ 控制台创建 API Key。接入地址为 https://api.xiaomimimo.com/v1（旧的 api.mimo.xiaomi.com 已失效）；MiMo-V2.5 系列已于 2026-10-21 下线。',
         isFree: true,
         isOpenAICompatible: true,
         models: [
             {
-                id: 'MiMo-V2-Pro',
-                name: 'MiMo-V2-Pro',
-                description: '旗舰模型，深度思考；输入¥7/M，输出¥21/M tokens',
+                id: 'mimo-v2.6-pro',
+                name: 'MiMo-V2.6-Pro',
+                description: '全模态旗舰，1M 上下文；缓存命中 ¥0.025 / 输入 ¥3 / 输出 ¥6（每百万 tokens）',
                 isFree: false,
-                contextLength: 256000,
-                maxOutput: 16384
-            },
-            {
-                id: 'MiMo-V2-Omni',
-                name: 'MiMo-V2-Omni',
-                description: '多模态全能模型，支持图文理解；输入¥2.94/M，输出¥14.7/M tokens',
-                isFree: false,
-                contextLength: 256000,
-                maxOutput: 8192,
+                contextLength: 1048576,
+                maxOutput: 131072,
                 supportsVision: true
             },
             {
-                id: 'MiMo-V2-Flash',
-                name: 'MiMo-V2-Flash',
-                description: '开源 MoE 模型，309B 参数；输入¥0.7/M，输出¥2.1/M tokens',
+                id: 'mimo-v2.6-flash',
+                name: 'MiMo-V2.6-Flash',
+                description: '全模态高性价比，1M 上下文；缓存命中 ¥0.02 / 输入 ¥1 / 输出 ¥2（每百万 tokens）',
                 isFree: false,
-                contextLength: 256000,
-                maxOutput: 8192
+                contextLength: 1048576,
+                maxOutput: 131072,
+                supportsVision: true
+            },
+            {
+                id: 'mimo-v2.6-pro-ultraspeed',
+                name: 'MiMo-V2.6-Pro-UltraSpeed',
+                description: '疾速版，输出速度最高 20×；缓存 ¥0.25 / 输入 ¥30 / 输出 ¥60（每百万 tokens）',
+                isFree: false,
+                contextLength: 1048576,
+                maxOutput: 131072,
+                supportsVision: true
             }
         ]
     },
     {
         id: 'wenxin',
         name: '百度文心',
+        mark: 'WX',
+        category: 'direct',
+        websiteUrl: 'https://cloud.baidu.com/product/wenxinworkshop',
         apiBaseUrl: 'https://qianfan.baidubce.com/v2',
         apiKeyUrl: 'https://console.bce.baidu.com/qianfan/',
-        apiKeyGuide: '登录百度智能云千帆平台 → 应用中心 → 创建应用 → 获取 API Key 与 Secret Key。新用户赠送 ERNIE 3.5 旗舰 5000 万 Tokens。',
-        isFree: true,
+        docsUrl: 'https://cloud.baidu.com/doc/qianfan/index.html',
+        apiKeyGuide: '登录百度智能云千帆控制台 → 模型服务/API Key 管理 → 创建 API Key。模型 ID 可能随版本更新，建议填写后在设置页点「同步」获取最新目录。',
+        isFree: false,
         isOpenAICompatible: true,
+        sourceNote: '文心模型 ID 以千帆控制台为准；此处仅收录经 OpenRouter 交叉核对的 ERNIE 5.5 Flash Preview。',
         models: [
             {
-                id: 'ernie-4.5-8k',
-                name: '文心 4.5',
-                description: '旗舰模型，中文知识问答强；输入~¥0.8-2/M，输出~¥2-4/M tokens',
+                id: 'ernie-5.5-flash-preview',
+                name: 'ERNIE 5.5 Flash Preview',
+                description: '280B 参数纯文本模型，1M 上下文 / 最大输出 921K',
                 isFree: false,
-                contextLength: 128000,
-                maxOutput: 8192
-            },
-            {
-                id: 'ernie-3.5-8k',
-                name: '文心 3.5',
-                description: '经典版，企业级方案成熟，新用户免费 5000 万 Tokens',
-                isFree: true,
-                contextLength: 8000,
-                maxOutput: 8192
+                contextLength: 1024000,
+                maxOutput: 921600,
+                supportsVision: false
             }
         ]
     },
     {
         id: 'gemini',
         name: 'Google Gemini',
-        apiBaseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
+        mark: 'G',
+        category: 'direct',
+        websiteUrl: 'https://ai.google.dev/gemini-api/docs',
+        apiBaseUrl: 'https://generativelanguage.googleapis.com/v1beta',
         apiKeyUrl: 'https://aistudio.google.com/apikey',
-        apiKeyGuide: '访问 Google AI Studio → Get API Key → Create API Key。Gemini 2.5 Flash 每分钟 60 次请求免费（约 1500 次/天）。',
+        docsUrl: 'https://ai.google.dev/gemini-api/docs',
+        apiKeyGuide: '访问 Google AI Studio → Get API Key → Create API Key。本应用通过 Gemini 原生 generateContent 接口调用（apiBaseUrl 填 v1beta 根地址）；需要海外网络环境。',
         isFree: true,
-        isOpenAICompatible: true,
+        isOpenAICompatible: false,
+        sourceNote: 'Google 官方文档在本机网络访问超时，型号与价格采用 OpenRouter 公开目录（2026-12-16）交叉核对；免费额度以 AI Studio 页面为准。',
         models: [
             {
-                id: 'gemini-2.5-flash',
-                name: 'Gemini 2.5 Flash',
-                description: '免费高速模型，100 万上下文，支持多模态，每日免费额度充足',
-                isFree: true,
-                contextLength: 1000000,
-                maxOutput: 8192,
+                id: 'gemini-4-neon',
+                name: 'Gemini 4 Neon',
+                description: '全能旗舰，多模态输入，1M 上下文；参考价 $3 / $15（每百万 tokens）',
+                isFree: false,
+                contextLength: 1048576,
+                maxOutput: 65536,
                 supportsVision: true
             },
             {
-                id: 'gemini-2.5-pro',
-                name: 'Gemini 2.5 Pro',
-                description: 'Google 旗舰推理模型，100 万上下文，深度思考能力强',
+                id: 'gemini-4-carbon',
+                name: 'Gemini 4 Carbon',
+                description: '前沿推理与编程，1M 上下文；参考价 $4 / $20（每百万 tokens）',
                 isFree: false,
-                contextLength: 1000000,
-                maxOutput: 8192,
+                contextLength: 1048576,
+                maxOutput: 65536,
+                supportsVision: true
+            },
+            {
+                id: 'gemini-4-hydrogen',
+                name: 'Gemini 4 Hydrogen',
+                description: '高效主力，1M 上下文；参考价 $1.5 / $7.5（每百万 tokens）',
+                isFree: false,
+                contextLength: 1048576,
+                maxOutput: 65536,
                 supportsVision: true
             }
         ]
@@ -565,46 +517,51 @@ export const aiProviders = [
     {
         id: 'openai',
         name: 'OpenAI',
+        mark: 'OA',
+        category: 'direct',
+        websiteUrl: 'https://platform.openai.com/',
         apiBaseUrl: 'https://api.openai.com/v1',
         apiKeyUrl: 'https://platform.openai.com/api-keys',
-        apiKeyGuide: '登录 OpenAI Platform → API Keys → Create new secret key。GPT-5.6 为 2026/7/9 最新发布（Sol/Terra/Luna 三档），需海外网络环境与付费。',
+        docsUrl: 'https://platform.openai.com/docs/models',
+        apiKeyGuide: '登录 OpenAI Platform → API keys → 创建 API Key。需要海外网络环境；较新模型可直接在设置页点「同步」获取实时目录。',
         isFree: false,
         isOpenAICompatible: true,
+        sourceNote: 'OpenAI 官方文档在本机网络被 WAF 拦截（403），型号与价格采用 OpenRouter 公开目录（2026-12-16）交叉核对，实际以 OpenAI 官方为准。',
         models: [
             {
-                id: 'gpt-5.6-sol',
-                name: 'GPT-5.6 Sol',
-                description: '2026/7/9 旗舰版，复杂推理与深度编程，150万上下文；输入$5/M，输出$30/M tokens',
+                id: 'gpt-6.3-astra',
+                name: 'GPT-6.3 Astra',
+                description: '最新旗舰，1.05M 上下文 / 128K 输出，文图文件音频输入；参考价 $8 / $40（每百万 tokens）',
                 isFree: false,
-                contextLength: 1500000,
-                maxOutput: 32768,
+                contextLength: 1050000,
+                maxOutput: 128000,
                 supportsVision: true
             },
             {
-                id: 'gpt-5.6-terra',
-                name: 'GPT-5.6 Terra',
-                description: '2026/7/9 均衡版，能力与成本平衡，适合大多数场景',
+                id: 'gpt-6.2-sol',
+                name: 'GPT-6.2 Sol',
+                description: '高性能推理，1.05M 上下文 / 128K 输出；参考价 $2 / $10（每百万 tokens）',
                 isFree: false,
-                contextLength: 1500000,
-                maxOutput: 16384,
+                contextLength: 1050000,
+                maxOutput: 128000,
                 supportsVision: true
             },
             {
-                id: 'gpt-5.6-luna',
-                name: 'GPT-5.6 Luna',
-                description: '2026/7/9 性价比版，低成本高吞吐，适合简单任务',
+                id: 'gpt-6.1-terra',
+                name: 'GPT-6.1 Terra',
+                description: '均衡旗舰，1.05M 上下文 / 128K 输出；参考价 $1 / $5（每百万 tokens）',
                 isFree: false,
-                contextLength: 1500000,
-                maxOutput: 16384,
+                contextLength: 1050000,
+                maxOutput: 128000,
                 supportsVision: true
             },
             {
-                id: 'gpt-4o',
-                name: 'GPT-4o',
-                description: '上一代多模态旗舰，输入$2.5/M，输出$10/M tokens',
+                id: 'gpt-6-luna',
+                name: 'GPT-6 Luna',
+                description: '轻量低延迟，1.05M 上下文 / 128K 输出；参考价 $0.10 / $0.50（每百万 tokens）',
                 isFree: false,
-                contextLength: 128000,
-                maxOutput: 16384,
+                contextLength: 1050000,
+                maxOutput: 128000,
                 supportsVision: true
             }
         ]
@@ -612,316 +569,344 @@ export const aiProviders = [
     {
         id: 'anthropic',
         name: 'Anthropic Claude',
+        mark: 'CL',
+        category: 'direct',
+        websiteUrl: 'https://platform.claude.com/',
         apiBaseUrl: 'https://api.anthropic.com/v1',
-        apiKeyUrl: 'https://console.anthropic.com/',
-        apiKeyGuide: '登录 Anthropic Console → API Keys → Create Key。Claude 4 系列连续工作能力达 7 小时，推理与编程能力顶尖。需海外网络环境。注意：Anthropic 使用专属协议，本系统通过 OpenAI 兼容模式调用，模型 ID 以 claude- 开头。',
+        apiKeyUrl: 'https://platform.claude.com/',
+        docsUrl: 'https://platform.claude.com/docs',
+        apiKeyGuide: '登录 Claude 开发者平台（platform.claude.com）→ API Keys → Create Key。本应用通过 Anthropic 原生 Messages 接口调用（x-api-key + anthropic-version），需要海外网络环境。',
         isFree: false,
-        isOpenAICompatible: true,
+        isOpenAICompatible: false,
+        sourceNote: 'Anthropic 官方文档在本机网络重定向至需登录页面，型号与价格采用 OpenRouter 公开目录（2026-12-16）交叉核对。',
         models: [
             {
-                id: 'claude-fable-5',
-                name: 'Claude Fable 5',
-                description: 'Anthropic 最高端旗舰，API 价格最高，适合不差钱追求极致效果的场景',
+                id: 'claude-fable-5.2',
+                name: 'Claude Fable 5.2',
+                description: '最高端旗舰，1M 上下文 / 128K 输出，支持文图文件输入；参考价 $8 / $40（每百万 tokens）',
                 isFree: false,
-                contextLength: 200000,
-                maxOutput: 32768,
+                contextLength: 1000000,
+                maxOutput: 128000,
                 supportsVision: true
             },
             {
-                id: 'claude-opus-4-8',
-                name: 'Claude Opus 4.8',
-                description: 'Claude 4 系列旗舰，连续工作 7 小时，深度推理与长任务；输出$75/M tokens',
+                id: 'claude-opus-5.5',
+                name: 'Claude Opus 5.5',
+                description: '深度推理与长任务旗舰，1M 上下文 / 128K 输出；参考价 $4 / $20（每百万 tokens）',
                 isFree: false,
-                contextLength: 200000,
-                maxOutput: 32768,
+                contextLength: 1000000,
+                maxOutput: 128000,
                 supportsVision: true
             },
             {
-                id: 'claude-sonnet-5',
-                name: 'Claude Sonnet 5',
-                description: '性价比主力选型，综合能力强；优惠价输入¥22/M，输出¥109/M tokens（9月1日起标准价）',
+                id: 'claude-sonnet-5.5',
+                name: 'Claude Sonnet 5.5',
+                description: '主力均衡款，1M 上下文 / 128K 输出；参考价 $2 / $10（每百万 tokens）',
                 isFree: false,
-                contextLength: 200000,
-                maxOutput: 16384,
+                contextLength: 1000000,
+                maxOutput: 128000,
+                supportsVision: true
+            },
+            {
+                id: 'claude-haiku-5.5',
+                name: 'Claude Haiku 5.5',
+                description: '轻量快速，1M 上下文 / 128K 输出；参考价 $0.10 / $0.50（每百万 tokens）',
+                isFree: false,
+                contextLength: 1000000,
+                maxOutput: 128000,
                 supportsVision: true
             }
         ]
     },
 
-    // ==================== 聚合平台（6 个）====================
-
+    // ==================== 聚合平台 ====================
     {
         id: 'siliconflow',
-        name: '硅基流动',
+        name: '硅基流动 SiliconFlow',
+        mark: 'SF',
+        category: 'aggregator',
+        websiteUrl: 'https://www.siliconflow.cn/',
         apiBaseUrl: 'https://api.siliconflow.cn/v1',
-        apiKeyUrl: 'https://cloud.siliconflow.cn/',
-        apiKeyGuide: '注册硅基流动 → 新用户赠送 2000 万 Token → 左侧 API 密钥 → 创建密钥。聚合 100+ 开源模型，DeepSeek 推理加速 10 倍+，已上架 Kimi K3 / GLM-5.2 等最新开源模型。',
+        apiKeyUrl: 'https://cloud.siliconflow.cn/account/ak',
+        docsUrl: 'https://docs.siliconflow.cn/',
+        apiKeyGuide: '注册硅基流动 → 控制台 → API 密钥 → 新建 API Key。平台提供 DeepSeek、Qwen、Kimi 等开源模型的统一 OpenAI 兼容接口，部分小模型免费。',
         isFree: true,
         isOpenAICompatible: true,
         models: [
             {
-                id: 'moonshot/Kimi-K3',
-                name: 'Kimi K3 (硅基流动)',
-                description: '2026/7/27 开源权重，2.8万亿参数，硅基流动加速部署',
+                id: 'deepseek-ai/DeepSeek-V4.1-Flash',
+                name: 'DeepSeek V4.1 Flash',
+                description: '2026-10 升级版，原生图像 + 文本理解',
                 isFree: false,
                 contextLength: 1000000,
-                maxOutput: 16384,
+                maxOutput: 384000,
                 supportsVision: true
             },
             {
-                id: 'zhipuai/GLM-5.2',
-                name: 'GLM-5.2 (硅基流动)',
-                description: '智谱 2026/6/15 全量开放旗舰，SWE-bench 第一梯队',
+                id: 'deepseek-ai/DeepSeek-V4-Pro',
+                name: 'DeepSeek V4 Pro',
+                description: '0813 版本，1.6T 总参 / 49B 激活，纯文本旗舰',
                 isFree: false,
-                contextLength: 200000,
-                maxOutput: 8192
+                contextLength: 1000000,
+                maxOutput: 384000,
+                supportsVision: false
+            },
+            {
+                id: 'moonshotai/Kimi-K2.7-Code',
+                name: 'Kimi K2.7 Code',
+                description: '代码 Agent 模型，适合编程与工具调用任务',
+                isFree: false,
+                contextLength: 256000,
+                maxOutput: 131072,
+                supportsVision: false
+            },
+            {
+                id: 'Qwen/Qwen3.8-27B',
+                name: 'Qwen3.8 27B',
+                description: '原生视觉语言模型，支持图像理解',
+                isFree: false,
+                contextLength: 262144,
+                maxOutput: 65536,
+                supportsVision: true
             },
             {
                 id: 'Qwen/Qwen2.5-7B-Instruct',
-                name: 'Qwen2.5-7B-Instruct',
-                description: '免费模型，轻量高速，适合简单日常任务',
+                name: 'Qwen2.5 7B Instruct',
+                description: '小参数文本模型，平台免费',
                 isFree: true,
-                contextLength: 32000,
-                maxOutput: 8192
-            },
-            {
-                id: 'Nex-N2-Pro',
-                name: 'Nex-N2-Pro',
-                description: '硅基自研旗舰，限时免费 API，综合能力优秀',
-                isFree: true,
-                contextLength: 128000,
-                maxOutput: 8192
-            },
-            {
-                id: 'deepseek-ai/DeepSeek-V3',
-                name: 'DeepSeek-V3',
-                description: '通用大模型，消耗赠送 Token',
-                isFree: false,
-                contextLength: 64000,
-                maxOutput: 8192
-            },
-            {
-                id: 'deepseek-ai/DeepSeek-R1',
-                name: 'DeepSeek-R1',
-                description: '推理模型，适合复杂逻辑问题，消耗赠送 Token',
-                isFree: false,
-                contextLength: 64000,
-                maxOutput: 16384
-            },
-            {
-                id: 'Pro/deepseek-ai/DeepSeek-V3',
-                name: 'DeepSeek-V3 (Pro加速)',
-                description: 'DeepSeek 推理加速版，10 倍+速度提升',
-                isFree: false,
-                contextLength: 64000,
-                maxOutput: 8192
+                contextLength: 32768,
+                maxOutput: 32768,
+                supportsVision: false
             }
         ]
     },
     {
         id: 'openrouter',
         name: 'OpenRouter',
+        mark: 'OR',
+        category: 'aggregator',
+        websiteUrl: 'https://openrouter.ai/',
         apiBaseUrl: 'https://openrouter.ai/api/v1',
-        apiKeyUrl: 'https://openrouter.ai/',
-        apiKeyGuide: '注册 OpenRouter → Keys → Create Key（格式 sk-or-...）。聚合 300+ 全球模型，自动路由，信用点计费。有 27 个免费模型可用，已上架 GPT-5.6 / Claude 4 / Kimi K3 等最新模型。',
+        apiKeyUrl: 'https://openrouter.ai/keys',
+        docsUrl: 'https://openrouter.ai/docs',
+        apiKeyGuide: '注册 OpenRouter → Keys → Create Key。一个 Key 可调用数百个模型，含部分免费模型（带 :free 后缀），美元计费；需要海外网络环境。',
         isFree: true,
         isOpenAICompatible: true,
+        sourceNote: '模型与价格来自 OpenRouter 线上 /models 接口（2026-12-16，共 473 个模型），此处筛选常用旗舰与免费模型。',
         models: [
             {
-                id: 'openai/gpt-5.6-sol',
-                name: 'GPT-5.6 Sol (via OpenRouter)',
-                description: '2026/7/9 OpenAI 旗舰，150万上下文，复杂推理',
+                id: 'openai/gpt-6.3-astra',
+                name: 'GPT-6.3 Astra',
+                description: 'OpenAI 最新旗舰；$8 / $40（每百万 tokens）',
                 isFree: false,
-                contextLength: 1500000,
-                maxOutput: 32768,
+                contextLength: 1050000,
+                maxOutput: 128000,
                 supportsVision: true
             },
             {
-                id: 'anthropic/claude-opus-4-8',
-                name: 'Claude Opus 4.8 (via OpenRouter)',
-                description: 'Anthropic 旗舰，连续工作 7 小时，深度推理',
-                isFree: false,
-                contextLength: 200000,
-                maxOutput: 32768,
-                supportsVision: true
-            },
-            {
-                id: 'moonshot/kimi-k3',
-                name: 'Kimi K3 (via OpenRouter)',
-                description: '2026/7/17 发布，2.8万亿参数开源旗舰',
+                id: 'anthropic/claude-fable-5.2',
+                name: 'Claude Fable 5.2',
+                description: 'Anthropic 高端旗舰；$8 / $40（每百万 tokens）',
                 isFree: false,
                 contextLength: 1000000,
-                maxOutput: 16384,
+                maxOutput: 128000,
                 supportsVision: true
             },
             {
-                id: 'google/gemini-2.5-flash',
-                name: 'Gemini 2.5 Flash (via OpenRouter)',
-                description: '免费模型，100 万上下文，支持多模态',
+                id: 'google/gemini-4-neon',
+                name: 'Gemini 4 Neon',
+                description: 'Google 全能旗舰；$3 / $15（每百万 tokens）',
+                isFree: false,
+                contextLength: 1048576,
+                maxOutput: 65536,
+                supportsVision: true
+            },
+            {
+                id: 'z-ai/glm-5.4',
+                name: 'GLM-5.4',
+                description: '智谱最新旗舰，支持文图视频；$1.4 / $4.4（每百万 tokens）',
+                isFree: false,
+                contextLength: 1048576,
+                maxOutput: 131072,
+                supportsVision: true
+            },
+            {
+                id: 'z-ai/glm-5.3:free',
+                name: 'GLM-5.3 (Free)',
+                description: 'OpenRouter 限时免费文本模型，1M 上下文',
                 isFree: true,
-                contextLength: 1000000,
-                maxOutput: 8192,
+                contextLength: 1048576,
+                maxOutput: 131072,
+                supportsVision: false
+            },
+            {
+                id: 'deepseek/deepseek-v4.1-flash-1214',
+                name: 'DeepSeek V4.1 Flash',
+                description: '支持图片理解；$0.30 / $1.20（每百万 tokens）',
+                isFree: false,
+                contextLength: 1048576,
+                maxOutput: 393216,
                 supportsVision: true
             },
             {
-                id: 'deepseek/deepseek-chat',
-                name: 'DeepSeek V3 (via OpenRouter)',
-                description: '通用大模型，自动路由，略高于官方价',
+                id: 'qwen/qwen4-max',
+                name: 'Qwen4-Max',
+                description: '支持文图视频输入；$1.425 / $4.275（每百万 tokens）',
                 isFree: false,
-                contextLength: 64000,
-                maxOutput: 8192
+                contextLength: 1000000,
+                maxOutput: 131072,
+                supportsVision: true
             },
             {
-                id: 'qwen/qwen-2.5-72b-instruct',
-                name: 'Qwen 2.5 72B (via OpenRouter)',
-                description: '通义旗舰开源版，中文理解领先',
+                id: 'moonshotai/kimi-k3.1-pro',
+                name: 'Kimi K3.1 Pro',
+                description: '1M 上下文，支持图片 / 视频；$0.21 / $8.1（每百万 tokens）',
                 isFree: false,
-                contextLength: 128000,
-                maxOutput: 8192
+                contextLength: 1048576,
+                maxOutput: 693000,
+                supportsVision: true
             },
             {
-                id: 'anthropic/claude-3.5-sonnet',
-                name: 'Claude 3.5 Sonnet (via OpenRouter)',
-                description: '国际推理旗舰，需海外网络或信用点',
+                id: 'minimax/minimax-m4',
+                name: 'MiniMax-M4',
+                description: '多模态旗舰；$0.8 / $3.1（每百万 tokens）',
                 isFree: false,
-                contextLength: 200000,
-                maxOutput: 8192
+                contextLength: 1000000,
+                maxOutput: 524288,
+                supportsVision: true
+            },
+            {
+                id: 'xiaomi/mimo-v2.6-pro',
+                name: 'MiMo-V2.6-Pro',
+                description: '全模态；$0.435 / $0.87（每百万 tokens）',
+                isFree: false,
+                contextLength: 1048576,
+                maxOutput: 131072,
+                supportsVision: true
+            },
+            {
+                id: 'tencent/hy4',
+                name: '混元 Hy4',
+                description: '支持图片理解；$0.417 / $1.2505（每百万 tokens）',
+                isFree: false,
+                contextLength: 1048576,
+                maxOutput: 65536,
+                supportsVision: true
+            },
+            {
+                id: 'baidu/ernie-5.5-flash-preview',
+                name: 'ERNIE 5.5 Flash Preview',
+                description: '纯文本，1M 上下文；$0.28 / $1.13（每百万 tokens）',
+                isFree: false,
+                contextLength: 1024000,
+                maxOutput: 921600,
+                supportsVision: false
             }
         ]
     },
     {
         id: 'qiniu',
         name: '七牛云 AI',
-        apiBaseUrl: 'https://api.ai7n.io/v1',
-        apiKeyUrl: 'https://www.qiniu.com/',
-        apiKeyGuide: '注册七牛云 → AI 推理服务 → 创建 API Key。新用户赠送 300 万 Tokens。支持 OpenAI 与 Anthropic 双协议，国内直连 Claude/GPT。注意：本系统仅支持 OpenAI 兼容协议调用。',
+        mark: 'QN',
+        category: 'aggregator',
+        websiteUrl: 'https://www.qiniu.com/ai',
+        apiBaseUrl: 'https://api.qnaigc.com/v1',
+        apiKeyUrl: 'https://developer.qiniu.com/aitokenapi/12884/how-to-get-api-key',
+        docsUrl: 'https://apidocs.qnaigc.com/',
+        apiKeyGuide: '登录七牛云控制台 → AI 大模型推理 → 获取 API Key；新用户专享 300 万 Tokens。API 端点为 https://api.qnaigc.com/v1，支持 OpenAI 兼容调用。',
         isFree: true,
         isOpenAICompatible: true,
+        sourceNote: '模型 ID 来自七牛云线上 /models 接口（2026-12-16，共 97 个模型），此处筛选常用模型。',
         models: [
             {
-                id: 'gpt-4o',
-                name: 'GPT-4o (七牛云中转)',
-                description: '国内直连 GPT-4o，接近官方价',
+                id: 'deepseek/deepseek-v4.1-flash-1214',
+                name: 'DeepSeek V4.1 Flash',
+                description: '支持图片理解，1M 上下文',
                 isFree: false,
-                contextLength: 128000,
-                maxOutput: 16384,
+                contextLength: 1048576,
+                maxOutput: 393216,
                 supportsVision: true
             },
             {
-                id: 'claude-3-5-sonnet',
-                name: 'Claude 3.5 Sonnet (七牛云中转)',
-                description: '国内直连 Claude，支持 MCP',
-                isFree: false,
-                contextLength: 200000,
-                maxOutput: 8192
-            },
-            {
-                id: 'deepseek-chat',
-                name: 'DeepSeek V3 (七牛云中转)',
-                description: '中转 DeepSeek，参数原生透传',
-                isFree: false,
-                contextLength: 64000,
-                maxOutput: 8192
-            }
-        ]
-    },
-    {
-        id: 'nonlinear',
-        name: '非线智能',
-        apiBaseUrl: 'https://api.nonlinear.cn/v1',
-        apiKeyUrl: 'https://www.nonlinear.cn/',
-        apiKeyGuide: '注册非线智能 → API 管理 → 创建密钥。新用户 20-50 元体验金，官网 8-9 折，输入/输出/缓存分离计费。注意：API 地址请以官网文档为准。',
-        isFree: true,
-        isOpenAICompatible: true,
-        models: [
-            {
-                id: 'gpt-4o',
-                name: 'GPT-4o (非线中转)',
-                description: '中转 GPT-4o，官网 8-9 折',
-                isFree: false,
-                contextLength: 128000,
-                maxOutput: 16384,
-                supportsVision: true
-            },
-            {
-                id: 'deepseek-v4-pro',
-                name: 'DeepSeek V4 Pro (非线中转)',
-                description: '中转 DeepSeek 旗舰，透明计费',
-                isFree: false,
-                contextLength: 1000000,
-                maxOutput: 384000
-            },
-            {
-                id: 'claude-3-5-sonnet',
-                name: 'Claude 3.5 Sonnet (非线中转)',
-                description: '中转 Claude，详单可查',
-                isFree: false,
-                contextLength: 200000,
-                maxOutput: 8192
-            }
-        ]
-    },
-    {
-        id: 'bumoai',
-        name: '不墨 AI',
-        apiBaseUrl: 'https://api.bumoai.cn/v1',
-        apiKeyUrl: 'https://www.bumoai.com/',
-        apiKeyGuide: '注册不墨 AI → API Keys → 创建。一个 Key 调用多模型，OpenAI 兼容统一接口，按量计费。注意：API 地址请以官网文档为准。',
-        isFree: false,
-        isOpenAICompatible: true,
-        models: [
-            {
-                id: 'gpt-4o',
-                name: 'GPT-4o (不墨中转)',
-                description: '统一接口调用 GPT-4o',
-                isFree: false,
-                contextLength: 128000,
-                maxOutput: 16384,
-                supportsVision: true
-            },
-            {
-                id: 'deepseek-v4-pro',
-                name: 'DeepSeek V4 Pro (不墨中转)',
-                description: '统一接口调用 DeepSeek 旗舰',
-                isFree: false,
-                contextLength: 1000000,
-                maxOutput: 384000
-            },
-            {
-                id: 'qwen3-max',
-                name: 'Qwen3-Max (不墨中转)',
-                description: '统一接口调用通义旗舰',
-                isFree: false,
-                contextLength: 256000,
-                maxOutput: 16384
-            }
-        ]
-    },
-    {
-        id: 'weelinking',
-        name: 'weelinking',
-        apiBaseUrl: 'https://api.weelinking.com/v1',
-        apiKeyUrl: 'https://www.weelinking.com/',
-        apiKeyGuide: '注册 weelinking → API 管理 → 创建密钥。新用户百万 Token 免费，按 Token 计费。注意：API 地址请以官网文档为准。',
-        isFree: true,
-        isOpenAICompatible: true,
-        models: [
-            {
-                id: 'gpt-4o-mini',
-                name: 'GPT-4o Mini (weelinking)',
-                description: '经济之选，新用户百万 Token 免费',
+                id: 'moonshotai/kimi-k3-free',
+                name: 'Kimi K3 (Free)',
+                description: '七牛云免费模型，1M 上下文',
                 isFree: true,
-                contextLength: 128000,
-                maxOutput: 16384,
+                contextLength: 1048576,
+                maxOutput: 262144,
                 supportsVision: true
             },
             {
-                id: 'deepseek-v4-flash',
-                name: 'DeepSeek V4 Flash (weelinking)',
-                description: '中转 DeepSeek，性价比高',
+                id: 'moonshotai/kimi-k3.1-pro',
+                name: 'Kimi K3.1 Pro',
+                description: '旗舰长程编程模型，1M 上下文',
+                isFree: false,
+                contextLength: 1048576,
+                maxOutput: 262144,
+                supportsVision: true
+            },
+            {
+                id: 'z-ai/glm-5.4',
+                name: 'GLM-5.4',
+                description: '智谱最新旗舰，支持视觉理解',
+                isFree: false,
+                contextLength: 1048576,
+                maxOutput: 131072,
+                supportsVision: true
+            },
+            {
+                id: 'minimax/minimax-m4',
+                name: 'MiniMax-M4',
+                description: '多模态旗舰，1M 上下文',
                 isFree: false,
                 contextLength: 1000000,
-                maxOutput: 384000
+                maxOutput: 262144,
+                supportsVision: true
+            },
+            {
+                id: 'qwen/qwen4-max',
+                name: 'Qwen4-Max',
+                description: '通义千问多模态旗舰',
+                isFree: false,
+                contextLength: 1000000,
+                maxOutput: 131072,
+                supportsVision: true
+            },
+            {
+                id: 'xiaomi/mimo-v2.6-pro',
+                name: 'MiMo-V2.6-Pro',
+                description: '小米全模态旗舰',
+                isFree: false,
+                contextLength: 1048576,
+                maxOutput: 131072,
+                supportsVision: true
+            },
+            {
+                id: 'tencent/hy4',
+                name: '混元 Hy4',
+                description: '腾讯混合专家旗舰，支持图片理解',
+                isFree: false,
+                contextLength: 1000000,
+                maxOutput: 65536,
+                supportsVision: true
+            },
+            {
+                id: 'bytedance/doubao-seed-2-1-pro',
+                name: 'Doubao Seed 2.1 Pro',
+                description: '字节多模态旗舰模型',
+                isFree: false,
+                contextLength: 1024000,
+                maxOutput: 262144,
+                supportsVision: true
+            },
+            {
+                id: 'stepfun/step-5',
+                name: 'Step-5',
+                description: '阶跃星辰原生多模态模型，1M 上下文',
+                isFree: false,
+                contextLength: 1000000,
+                maxOutput: 65536,
+                supportsVision: true
             }
         ]
     }
@@ -930,39 +915,34 @@ export const aiProviders = [
 /**
  * 预设组合方案
  * @type {Object.<string, Object.<string, AgentConfig>>}
- * @description 提供 3 种预设方案，分别针对免费、性价比和最强能力场景。
- *              每个方案将三个 Agent（quiz-master 出题官、explainer 讲解官、
- *              supervisor 督学官）映射到指定服务商和模型。
  */
 export const presetCombinations = {
-    /** 免费方案：三个 Agent 全部使用智谱 GLM-4.7-Flash，视觉 AI 使用 GLM-4V-Flash，零成本体验 */
+    /** 免费方案：智谱免费模型 */
     free: {
         'quiz-master': { providerId: 'zhipu', modelId: 'glm-4.7-flash', apiKey: '' },
         'explainer': { providerId: 'zhipu', modelId: 'glm-4.7-flash', apiKey: '' },
         'supervisor': { providerId: 'zhipu', modelId: 'glm-4.7-flash', apiKey: '' },
-        'vision': { providerId: 'zhipu', modelId: 'glm-4v-flash', apiKey: '' }
+        'vision': { providerId: 'zhipu', modelId: 'glm-4.6v-flash', apiKey: '' }
     },
-    /** 性价比方案：三个 Agent 全部使用 DeepSeek V4 Flash，极低价格兼顾速度与质量 */
+    /** 性价比方案：DeepSeek V4.1 Flash（含视觉） */
     costEffective: {
-        'quiz-master': { providerId: 'deepseek', modelId: 'deepseek-v4-flash', apiKey: '' },
-        'explainer': { providerId: 'deepseek', modelId: 'deepseek-v4-flash', apiKey: '' },
-        'supervisor': { providerId: 'deepseek', modelId: 'deepseek-v4-flash', apiKey: '' }
+        'quiz-master': { providerId: 'deepseek', modelId: 'deepseek-flash', apiKey: '' },
+        'explainer': { providerId: 'deepseek', modelId: 'deepseek-flash', apiKey: '' },
+        'supervisor': { providerId: 'deepseek', modelId: 'deepseek-flash', apiKey: '' },
+        'vision': { providerId: 'deepseek', modelId: 'deepseek-flash', apiKey: '' }
     },
-    /** 最强方案：分别使用各家旗舰模型，追求最佳出题、讲解、督学效果 */
+    /** 最强方案：三家旗舰各取所长 */
     strongest: {
         'quiz-master': { providerId: 'deepseek', modelId: 'deepseek-v4-pro', apiKey: '' },
-        'explainer': { providerId: 'qwen', modelId: 'qwen3.7-max', apiKey: '' },
-        'supervisor': { providerId: 'moonshot', modelId: 'kimi-k2.6', apiKey: '' }
+        'explainer': { providerId: 'qwen', modelId: 'qwen4-max', apiKey: '' },
+        'supervisor': { providerId: 'moonshot', modelId: 'kimi-k3.1-pro', apiKey: '' },
+        'vision': { providerId: 'deepseek', modelId: 'deepseek-flash', apiKey: '' }
     }
 };
 
 /**
  * 默认 Agent 配置
  * @type {Object.<string, AgentConfig>}
- * @description 初始状态下三个 Agent 的空配置 + 独立的多模态视觉 AI 配置，等待用户在设置界面填写。
- *              apiKey 字段保持为空字符串，由用户自行输入，禁止硬编码敏感信息。
- *              vision 字段为独立的多模态视觉 AI，当主 AI（quiz-master）不支持多模态时，
- *              文档图片解析将自动使用此配置，避免主 AI 必须选多模态模型的限制。
  */
 export const defaultConfig = {
     'quiz-master': { providerId: '', modelId: '', apiKey: '' },

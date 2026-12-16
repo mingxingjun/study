@@ -180,6 +180,9 @@ export const callAI = async (agentConfig, messages, options = {}) => {
     }
 
     const { isOpenAICompatible } = provider;
+    if (provider.id === 'anthropic') {
+        return await callAnthropic(provider, modelId, apiKey, messages, options);
+    }
     if (isOpenAICompatible) {
         return await callOpenAICompatible(provider, modelId, apiKey, messages, options);
     }
@@ -660,6 +663,174 @@ const extractGeminiDelta = (line) => {
         console.warn('解析 Gemini SSE 数据块失败:', parseError);
         return '';
     }
+};
+
+// ==================== Anthropic 原生接口实现 ====================
+
+/**
+ * 将 OpenAI 格式的消息数组转换为 Anthropic Messages 格式
+ * @param {Array<{role: string, content: string|Array}>} messages
+ * @returns {{system: string, messages: Array}}
+ */
+const convertMessagesToAnthropicFormat = (messages) => {
+    const systemParts = [];
+    const converted = [];
+
+    for (const message of messages) {
+        if (message.role === 'system') {
+            const text = Array.isArray(message.content)
+                ? message.content.filter(i => i.type === 'text').map(i => i.text).join('\n')
+                : String(message.content || '');
+            if (text.trim()) systemParts.push(text);
+            continue;
+        }
+
+        const role = message.role === 'assistant' ? 'assistant' : 'user';
+        let content;
+        if (Array.isArray(message.content)) {
+            content = [];
+            for (const item of message.content) {
+                if (item.type === 'text') {
+                    content.push({ type: 'text', text: item.text });
+                } else if (item.type === 'image_url' && item.image_url?.url) {
+                    const dataUrlMatch = item.image_url.url.match(/^data:([^;]+);base64,(.+)$/);
+                    if (dataUrlMatch) {
+                        content.push({
+                            type: 'image',
+                            source: {
+                                type: 'base64',
+                                media_type: dataUrlMatch[1],
+                                data: dataUrlMatch[2]
+                            }
+                        });
+                    } else if (/^https?:\/\//i.test(item.image_url.url)) {
+                        content.push({
+                            type: 'image',
+                            source: { type: 'url', url: item.image_url.url }
+                        });
+                    }
+                }
+            }
+        } else {
+            content = String(message.content ?? '');
+        }
+        converted.push({ role, content });
+    }
+
+    return { system: systemParts.join('\n\n'), messages: converted };
+};
+
+/**
+ * 调用 Anthropic 原生 Messages 接口
+ * @param {Object} provider - 服务商配置对象
+ * @param {string} modelId - 模型 ID
+ * @param {string} apiKey - API 密钥
+ * @param {Array} messages - 消息数组（OpenAI 格式，内部会转换）
+ * @param {Object} options - 调用选项
+ * @returns {Promise<string>} AI 返回的文本内容
+ */
+const callAnthropic = async (provider, modelId, apiKey, messages, options) => {
+    const {
+        maxTokens = DEFAULT_MAX_TOKENS,
+        temperature = DEFAULT_TEMPERATURE,
+        stream = false,
+        onStreamChunk
+    } = options;
+
+    const clampedMaxTokens = clampMaxTokens(provider, modelId, maxTokens);
+    const url = `${provider.apiBaseUrl}/messages`;
+    const { system, messages: anthropicMessages } = convertMessagesToAnthropicFormat(messages);
+
+    const requestBody = {
+        model: modelId,
+        max_tokens: clampedMaxTokens,
+        temperature,
+        messages: anthropicMessages,
+        stream
+    };
+    if (system) requestBody.system = system;
+
+    const response = await fetchWithRetry(url, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'x-api-key': apiKey,
+            'anthropic-version': '2023-06-01',
+            'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify(requestBody)
+    }, provider.id);
+
+    if (!response.ok) {
+        const errorText = await response.text().catch(() => '未知错误');
+        throw new Error(`Anthropic 接口请求失败 (${response.status}): ${errorText}`);
+    }
+
+    if (stream) {
+        return await parseAnthropicStream(response, onStreamChunk);
+    }
+
+    const data = await response.json();
+    const blocks = Array.isArray(data.content) ? data.content : [];
+    const text = blocks.filter(b => b.type === 'text').map(b => b.text || '').join('');
+    if (text.trim()) return text;
+
+    // 仅有思考块时，返回思考内容供上层兜底解析
+    const thinking = blocks.filter(b => b.type === 'thinking').map(b => b.thinking || '').join('');
+    return thinking;
+};
+
+/**
+ * 解析 Anthropic 的 SSE 流式响应
+ * @param {Response} response - fetch 响应对象
+ * @param {Function} onStreamChunk - 流式数据回调 (delta, fullContent) => void
+ * @returns {Promise<string>} 完整的文本内容
+ */
+const parseAnthropicStream = async (response, onStreamChunk) => {
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let fullContent = '';
+    let buffer = '';
+    let eventName = '';
+
+    // eslint-disable-next-line no-constant-condition
+    while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() || '';
+
+        for (const line of lines) {
+            const trimmed = line.trim();
+            if (!trimmed) {
+                eventName = '';
+                continue;
+            }
+            if (trimmed.startsWith('event:')) {
+                eventName = trimmed.slice(6).trim();
+                continue;
+            }
+            if (!trimmed.startsWith('data:')) continue;
+
+            const dataStr = trimmed.slice(5).trim();
+            try {
+                const chunk = JSON.parse(dataStr);
+                if (eventName === 'content_block_delta' || chunk.type === 'content_block_delta') {
+                    const delta = chunk.delta?.text || '';
+                    if (delta) {
+                        fullContent += delta;
+                        if (onStreamChunk) onStreamChunk(delta, fullContent);
+                    }
+                }
+            } catch (parseError) {
+                console.warn('解析 Anthropic SSE 数据块失败:', parseError);
+            }
+        }
+    }
+
+    return fullContent;
 };
 
 // ==================== JSON 解析工具 ====================

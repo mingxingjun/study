@@ -16,6 +16,7 @@ const loaders = {
   '/supervise': () => import('../pages/Supervise'),
   '/settings': () => import('../pages/Settings'),
   '/manual': () => import('../pages/Manual'),
+  '/providers': () => import('../pages/Providers'),
   '*': () => import('../pages/NotFound')
 };
 

@@ -1,8 +1,8 @@
 /**
  * 折角 Dog-ear — "银夜书页 / Silver Nocturne" 设计系统 · 夜读版
  * 统一深墨蓝星夜（低眩光）+ 暖象牙墨字 + 古金细线（点缀）
- * 版式：Noto Serif SC 宋体展示字 + Cormorant Garamond 拉丁小标
- *        + Manrope 正文 + JetBrains Mono 数据
+ * 版式：Inter 拉丁字 + Noto Sans SC / 苹方 / 微软雅黑 中文黑体
+ *        + JetBrains Mono 数据
  */
 
 /* 字体在 index.html 里用 <link> + preconnect 加载：
@@ -77,9 +77,9 @@
   --color-yellow-700: #e6cf8a;
 
   /* ---------- 字体 ---------- */
-  --font-sans: 'Manrope', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  --font-serif: 'Cormorant Garamond', 'Noto Serif SC', 'Songti SC', 'STSong', 'SimSun', Georgia, serif;
-  --font-display: 'Cormorant Garamond', 'Noto Serif SC', 'Songti SC', Georgia, serif;
+  --font-sans: 'Inter', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-serif: 'Inter', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-display: 'Inter', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   --font-mono: 'JetBrains Mono', 'Noto Sans SC', ui-monospace, monospace;
 
   /* ---------- 圆角：克制的纸页圆角 ---------- */
@@ -196,13 +196,13 @@ p {
   text-wrap: pretty;
 }
 
-/* ---------- 标题：宋体展示字 ---------- */
+/* ---------- 标题：现代黑体，清晰易读 ---------- */
 
 h1, h2, h3, h4, h5, h6 {
   font-family: var(--font-serif);
-  font-weight: 700;
+  font-weight: 800;
   line-height: 1.14;
-  letter-spacing: 0.015em;
+  letter-spacing: 0.01em;
   text-wrap: balance;
 }
 
@@ -210,15 +210,15 @@ h1 {
   font-size: clamp(2.5rem, 4.4vw, 4rem) !important;
   font-weight: 900 !important;
   line-height: 1.06;
-  letter-spacing: 0.02em;
+  letter-spacing: -0.01em;
 }
 
 h2 {
-  letter-spacing: 0.012em;
+  letter-spacing: 0;
 }
 
 h3, h4 {
-  letter-spacing: 0.01em;
+  letter-spacing: 0;
 }
 
 /* 页面主标题下方的金线花饰（深色主视觉区另有金色版本） */
@@ -704,6 +704,23 @@ textarea::placeholder {
   white-space: nowrap;
 }
 
+/* 1024–1279px：导航 7 项时收窄间距并隐藏拉丁小标，避免挤占品牌与按钮 */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .site-nav-link {
+    padding: 10px 8px;
+  }
+
+  .site-nav-link .zh {
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    padding-left: 0.08em;
+  }
+
+  .site-nav-link .en {
+    display: none;
+  }
+}
+
 .site-nav-link:hover {
   color: #f3ead6;
   background: linear-gradient(180deg, rgba(201, 169, 106, 0.08), rgba(201, 169, 106, 0));
@@ -952,8 +969,8 @@ main .hero-night h1::after {
   right: 26px;
   bottom: -14px;
   font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 600;
+  font-style: normal;
+  font-weight: 800;
   font-size: clamp(64px, 8vw, 122px);
   line-height: 1;
   letter-spacing: 0.04em;
@@ -961,6 +978,179 @@ main .hero-night h1::after {
   pointer-events: none;
   user-select: none;
   white-space: nowrap;
+}
+
+/* ============================================================
+   星夜动效：星轨缓转 · 繁星明灭 · 流星划过
+   ============================================================ */
+
+.star-sky {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* 长曝光星轨：以右上角为圆心的三段同心弧，缓慢旋转 */
+.sky-trails {
+  position: absolute;
+  top: -34vmax;
+  right: -26vmax;
+  width: 96vmax;
+  height: 96vmax;
+  opacity: 0.55;
+}
+
+.sky-ring {
+  position: absolute;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(233, 213, 167, 0) 0deg,
+    rgba(233, 213, 167, 0) 250deg,
+    rgba(233, 213, 167, 0.05) 290deg,
+    rgba(233, 213, 167, 0.36) 344deg,
+    rgba(246, 232, 200, 0.62) 355deg,
+    rgba(233, 213, 167, 0) 360deg
+  );
+  -webkit-mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - var(--ring-w, 1.2px)),
+    #000 calc(100% - var(--ring-w, 1.2px) + 0.6px),
+    #000 100%
+  );
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - var(--ring-w, 1.2px)),
+    #000 calc(100% - var(--ring-w, 1.2px) + 0.6px),
+    #000 100%
+  );
+  animation: skyOrbit var(--ring-dur, 140s) linear infinite;
+  animation-delay: var(--ring-delay, 0s);
+  will-change: transform;
+}
+
+.sky-ring:nth-child(1) {
+  inset: 16%;
+  --ring-w: 1.4px;
+  --ring-dur: 120s;
+  --ring-delay: -30s;
+}
+
+.sky-ring:nth-child(2) {
+  inset: 29%;
+  opacity: 0.75;
+  --ring-w: 1px;
+  --ring-dur: 170s;
+  --ring-delay: -90s;
+}
+
+.sky-ring:nth-child(3) {
+  inset: 41%;
+  opacity: 0.6;
+  --ring-w: 0.9px;
+  --ring-dur: 220s;
+  --ring-delay: -140s;
+}
+
+@keyframes skyOrbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* 繁星：分布在全屏，各自按不同节奏明灭 */
+.sky-star {
+  position: absolute;
+  border-radius: 50%;
+  background: #f4ead2;
+  box-shadow: 0 0 6px 1px rgba(244, 234, 210, 0.55);
+  opacity: var(--star-o, 0.55);
+  animation: skyTwinkle var(--star-dur, 5s) ease-in-out infinite;
+  animation-delay: var(--star-delay, 0s);
+  will-change: opacity, transform;
+}
+
+@keyframes skyTwinkle {
+  0%, 100% {
+    opacity: var(--star-o, 0.55);
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.12;
+    transform: scale(0.62);
+  }
+}
+
+/* 偶发的流星：从右上向左下划过 */
+.sky-shoot {
+  position: absolute;
+  top: 12%;
+  right: 8%;
+  width: 150px;
+  height: 1.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 246, 222, 0), rgba(255, 246, 222, 0.9));
+  filter: drop-shadow(0 0 5px rgba(246, 232, 200, 0.75));
+  opacity: 0;
+  transform: rotate(-32deg);
+  animation: skyShoot 13s ease-in infinite;
+  animation-delay: var(--shoot-delay, 3s);
+}
+
+.sky-shoot:nth-of-type(2) {
+  top: 34%;
+  right: 24%;
+  width: 110px;
+  --shoot-delay: 8.5s;
+  animation-duration: 17s;
+}
+
+@keyframes skyShoot {
+  0%, 88% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(-32deg);
+  }
+  89% {
+    opacity: 0.85;
+  }
+  96% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-46vw, 30vh, 0) rotate(-32deg);
+  }
+}
+
+/* 主视觉内部：星点缓慢漂移 + 金环星盘缓转 */
+.hero-night {
+  animation: heroDrift 60s linear infinite;
+}
+
+@keyframes heroDrift {
+  from { background-position: center, center, 0 0, center; }
+  to { background-position: center, center, 340px 240px, center; }
+}
+
+.hero-night::after {
+  animation: heroRingSpin 180s linear infinite;
+}
+
+@keyframes heroRingSpin {
+  from { transform: translateY(-50%) rotate(0deg); }
+  to { transform: translateY(-50%) rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-ring,
+  .sky-star,
+  .sky-shoot,
+  .hero-night,
+  .hero-night::after {
+    animation: none !important;
+  }
+  .sky-shoot { opacity: 0; }
 }
 
 @media (max-width: 720px) {

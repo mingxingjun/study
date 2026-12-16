@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import {
   Upload, Sparkles, BookOpen, BookX, Clock, Settings, ArrowRight,
-  ShieldCheck, KeyRound, RefreshCw, Database, BookMarked, LayoutDashboard
+  ShieldCheck, KeyRound, RefreshCw, Database, BookMarked, LayoutDashboard, Bot
 } from 'lucide-react';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
@@ -66,6 +66,11 @@ const FEATURES = [
     title: '督学中心',
     description: '番茄钟、每日打卡、学习热力图，把专注变成习惯。',
     icon: Clock
+  },
+  {
+    title: 'AI 服务商',
+    description: '逐家核对 15 家直营与聚合服务商，比较模型、价格与免费额度后一键去配置。',
+    icon: Bot
   }
 ];
 
@@ -73,7 +78,9 @@ const SHOTS = [
   { src: '/guide/dashboard.png', title: '仪表盘', desc: '掌握度、今日任务与薄弱知识点' },
   { src: '/guide/upload.png', title: '上传解析', desc: '文档上传、考试日期与复习计划' },
   { src: '/guide/quiz.png', title: '刷题', desc: '选项、批改与 AI 讲解' },
-  { src: '/guide/supervise.png', title: '督学中心', desc: '番茄钟、打卡与学习趋势' }
+  { src: '/guide/question-bank.png', title: '题库管理', desc: '按文档分库、搜索与手动添加' },
+  { src: '/guide/supervise.png', title: '督学中心', desc: '番茄钟、打卡与学习趋势' },
+  { src: '/guide/providers.png', title: 'AI 服务商', desc: '服务商目录、模型清单与一键配置' }
 ];
 
 const FAQ = [
@@ -87,7 +94,11 @@ const FAQ = [
   },
   {
     q: '模型列表会过时吗？',
-    a: '设置页会从服务商的 /models 接口自动同步最新模型 ID，缓存 24 小时；也可以手动点「同步」强制刷新。不支持跨域的服务商会自动回退内置列表。'
+    a: '内置清单已按 2026-12-16 的官方公开资料逐家核对（共 15 家服务商）；设置页还会从服务商的 /models 接口自动同步最新模型 ID，缓存 24 小时，也可以手动点「同步」强制刷新。不支持跨域的服务商会自动回退内置列表。'
+  },
+  {
+    q: '有哪些 AI 服务商可选？',
+    a: '「AI 服务商」页面列出了 12 家直营平台（DeepSeek、智谱、通义千问、Kimi、豆包、混元、MiniMax、MiMo、文心、Gemini、OpenAI、Claude）与 3 家聚合平台（硅基流动、OpenRouter、七牛云 AI），可查看每家接口地址、模型清单、免费额度与 Key 获取入口，选定后一键跳转到配置中心。'
   },
   {
     q: '怎么从示例数据回到自己的资料？',
@@ -221,7 +232,7 @@ const Manual = () => {
                 loading="lazy"
                 className="block w-full border-b-2 border-primary"
               />
-              <figcaption className="flex items-baseline justify-between gap-3 px-4 py-3">
+              <figcaption className="flex flex-col gap-1 px-4 py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
                 <span className="font-serif text-sm text-primary">{shot.title}</span>
                 <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-gray-400">
                   {shot.desc}
