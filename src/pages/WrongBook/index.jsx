@@ -11,6 +11,7 @@ import WrongQuestionActions from './WrongQuestionActions';
 import AgentMessage from '../../components/agents/AgentMessage';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
+import SplitText from '../../components/ui/SplitText';
 import useStaggerAnimation from '../../hooks/useStaggerAnimation';
 
 /**
@@ -187,7 +188,9 @@ const WrongBook = () => {
         <div className="flex flex-wrap items-end justify-between gap-6">
           <div>
             <h1 className="mb-3 text-primary">
-              错题本<span className="text-accent">.</span>
+              <SplitText baseDelay={0.1} step={0.035}>
+                错题本<span className="text-accent">.</span>
+              </SplitText>
             </h1>
             <p className="max-w-xl text-base leading-relaxed text-gray-500">
               分析错题，查漏补缺 — 每一道错题都是一次精进的契机。

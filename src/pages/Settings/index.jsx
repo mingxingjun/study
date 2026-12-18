@@ -20,6 +20,7 @@ import {
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import SectionTitle from '../../components/ui/SectionTitle';
+import SplitText from '../../components/ui/SplitText';
 import { useStudyContext } from '../../context/StudyContext';
 import usePageTitle from '../../hooks/usePageTitle';
 import useAIStatus from '../../hooks/useAIStatus';
@@ -358,7 +359,9 @@ const Settings = () => {
                     Configuration
                 </p>
                 <h1 className="mb-3 text-primary">
-                    AI 配置中心<span className="text-accent">.</span>
+                    <SplitText baseDelay={0.1} step={0.035}>
+                        AI 配置中心<span className="text-accent">.</span>
+                    </SplitText>
                 </h1>
                 <p className="max-w-2xl text-base leading-relaxed text-gray-500">
                     统一管理三位 AI 学习助手的服务商、模型与 API Key。主 AI 配置完整后会自动启用真实 AI，无需手动切换。

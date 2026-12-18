@@ -177,7 +177,7 @@ const QuestionCard = ({
   };
 
   return (
-    <Card ref={cardRef} className="p-6 sm:p-8" elevated>
+    <Card ref={cardRef} className="quiz-question-card p-6 sm:p-8" elevated>
       {activeAgent && (
         <div className="flex items-center justify-end mb-5">
           <div className="flex items-center border border-primary/15 bg-gray-50/80 py-1.5 pl-1.5 pr-3">
@@ -211,7 +211,7 @@ const QuestionCard = ({
         </div>
         {/* 大号衬线题号 - 编辑式装饰 */}
         <span
-          className="font-serif text-3xl text-gray-200 tabular-nums flex-shrink-0 leading-none"
+          className="question-number font-serif text-3xl text-gray-200 tabular-nums flex-shrink-0 leading-none"
           style={{ fontWeight: 400, letterSpacing: '-0.04em' }}
         >
           {String(questionNumber).padStart(2, '0')}
@@ -258,6 +258,7 @@ const QuestionCard = ({
                 onClick={() => !disabled && onAnswerSelect(optionLetter)}
                 disabled={disabled}
                 style={{ '--d': index }}
+                data-selected={isSelected || undefined}
                 className={`option-in w-full text-left p-4 rounded-xl border transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.99] ${
                   showResult
                     ? resultStyle
@@ -268,7 +269,7 @@ const QuestionCard = ({
               >
                 <div className="flex items-center gap-4 min-w-0">
                   <span
-                    className={`flex items-center justify-center w-10 h-10 rounded-lg text-sm font-mono font-bold flex-shrink-0 transition-colors ${
+                    className={`option-key flex items-center justify-center w-10 h-10 rounded-lg text-sm font-mono font-bold flex-shrink-0 transition-colors ${
                       showResult && optionLetter === String(question.answer || '').trim()
                         ? 'bg-accent text-primary'
                         : showResult && optionLetter === selectedAnswer && !isCorrect
@@ -318,6 +319,7 @@ const QuestionCard = ({
                 }}
                 disabled={disabled}
                 style={{ '--d': index }}
+                data-selected={isSelected || undefined}
                 className={`option-in w-full text-left p-4 rounded-xl border transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.99] ${
                   showResult
                     ? resultStyle
@@ -328,7 +330,7 @@ const QuestionCard = ({
               >
                 <div className="flex items-center gap-4 min-w-0">
                   <span
-                    className={`flex items-center justify-center w-10 h-10 rounded-lg text-sm font-mono font-bold flex-shrink-0 transition-colors ${
+                    className={`option-key flex items-center justify-center w-10 h-10 rounded-lg text-sm font-mono font-bold flex-shrink-0 transition-colors ${
                       showResult && correctLetters.has(optionLetter)
                         ? 'bg-accent text-primary'
                         : showResult && isSelected && !isCorrect
@@ -393,7 +395,9 @@ const QuestionCard = ({
                 key={option.value}
                 onClick={() => !disabled && onAnswerSelect(option.value)}
                 disabled={disabled}
-                className={`p-5 rounded-xl border transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.99] min-h-[44px] touch-manipulation ${
+                style={{ '--d': option.value === 'true' ? 0 : 1 }}
+                data-selected={isSelected || undefined}
+                className={`option-in p-5 rounded-xl border transition-all duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] active:scale-[0.99] min-h-[44px] touch-manipulation ${
                   showResult
                     ? resultStyle
                     : isSelected

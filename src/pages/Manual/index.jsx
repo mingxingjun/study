@@ -7,6 +7,7 @@ import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import SectionTitle from '../../components/ui/SectionTitle';
 import Reveal from '../../components/ui/Reveal';
+import SplitText from '../../components/ui/SplitText';
 import usePageTitle from '../../hooks/usePageTitle';
 import { useStudyContext } from '../../context/StudyContext';
 
@@ -143,7 +144,9 @@ const Manual = () => {
             Guide · 使用手册
           </div>
           <h1 className="mb-4">
-            从折角处，开始<span className="text-[#e6cf9a]">.</span>
+            <SplitText baseDelay={0.16} step={0.04}>
+              从折角处，开始<span className="text-[#e6cf9a]">.</span>
+            </SplitText>
           </h1>
           <p className="page-hero-lede">
             三分钟了解折角怎么用；也可以直接载入示例数据，看看它如何陪你复习。
@@ -198,7 +201,7 @@ const Manual = () => {
                   <span className="manual-step-index" aria-hidden="true">{step.index}</span>
                   <div className="relative z-[1]">
                     <div className="mb-4 flex items-center justify-between">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#c9a96a]/35 bg-[#c9a96a]/10">
+                      <span className="step-icon flex h-10 w-10 items-center justify-center rounded-full border border-[#c9a96a]/35 bg-[#c9a96a]/10">
                         <Icon className="h-4 w-4 text-[#f0dcb0]" strokeWidth={1.8} />
                       </span>
                       <span className="step-number-badge">{step.index}</span>

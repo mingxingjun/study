@@ -16,6 +16,7 @@ import MathRenderer from '../../components/MathRenderer';
 import Button from '../../components/ui/Button';
 import SectionTitle from '../../components/ui/SectionTitle';
 import Reveal from '../../components/ui/Reveal';
+import SplitText from '../../components/ui/SplitText';
 import OrbitArt from '../../components/visuals/OrbitArt';
 import { useStudyContext } from '../../context/StudyContext';
 import useAgents from '../../hooks/useAgents';
@@ -37,6 +38,24 @@ const TICKER_ITEMS = [
   'PDF · Word · TXT',
   '艾宾浩斯遗忘曲线复习'
 ];
+
+/** 主视觉里缓慢浮沉、明灭的金色光尘 */
+const HeroMotes = () => (
+  <div className="hero-motes" aria-hidden="true">
+    {Array.from({ length: 16 }).map((_, i) => (
+      <i
+        key={i}
+        style={{
+          '--mote-x': `${(i * 37 + 11) % 96}%`,
+          '--mote-y': `${(i * 53 + 9) % 88}%`,
+          '--mote-delay': `${(i % 6) * 0.8}s`,
+          '--mote-dur': `${6 + (i % 5) * 1.5}s`,
+          '--mote-size': `${2 + (i % 3)}px`
+        }}
+      />
+    ))}
+  </div>
+);
 
 /**
  * 仪表盘首页 — "夜航星图 / Nocturne Observatory"
@@ -140,6 +159,26 @@ const Dashboard = () => {
     loadDemoData();
   };
 
+  // 头图随指针轻微错层：光晕跟着走，底图、星盘与光尘以不同幅度浮动
+  const handleHeroPointer = (e) => {
+    if (e.pointerType === 'touch') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const rx = (e.clientX - rect.left) / rect.width - 0.5;
+    const ry = (e.clientY - rect.top) / rect.height - 0.5;
+    e.currentTarget.style.setProperty('--hx', `${(rx + 0.5) * 100}%`);
+    e.currentTarget.style.setProperty('--hy', `${(ry + 0.5) * 100}%`);
+    e.currentTarget.style.setProperty('--hp-x', `${(rx * -18).toFixed(1)}px`);
+    e.currentTarget.style.setProperty('--hp-y', `${(ry * -12).toFixed(1)}px`);
+  };
+
+  const handleHeroLeave = (e) => {
+    e.currentTarget.style.setProperty('--hx', '72%');
+    e.currentTarget.style.setProperty('--hy', '34%');
+    e.currentTarget.style.setProperty('--hp-x', '0px');
+    e.currentTarget.style.setProperty('--hp-y', '0px');
+  };
+
   useEffect(() => {
     if (greetSent.current) return;
     greetSent.current = true;
@@ -181,9 +220,15 @@ const Dashboard = () => {
   if (showOnboarding) {
     return (
       <div className="mx-auto max-w-5xl">
-        <section className="hero-nocturne hero-anim hero-d1 mb-10">
+        <section
+          className="hero-nocturne hero-anim hero-d1 mb-10"
+          onPointerMove={handleHeroPointer}
+          onPointerLeave={handleHeroLeave}
+        >
           <div className="hero-art" aria-hidden="true" />
           <div className="hero-scrim" aria-hidden="true" />
+          <div className="hero-spotlight" aria-hidden="true" />
+          <HeroMotes />
           <div className="hero-orbit" aria-hidden="true">
             <OrbitArt className="h-full w-full" />
           </div>
@@ -197,10 +242,12 @@ const Dashboard = () => {
               新的翻开
             </div>
             <p className="hero-kicker hero-anim hero-d2">A new page begins · 新的翻开</p>
-            <h1 className="hero-headline hero-anim hero-d3">
-              你好，欢迎使用
-              <span className="hero-headline-gold">折角</span>
-              <span className="hero-headline-period">.</span>
+            <h1 className="hero-headline hero-split">
+              <SplitText baseDelay={0.32} step={0.045}>
+                你好，欢迎使用
+                <span className="hero-headline-gold">折角</span>
+                <span className="hero-headline-period">.</span>
+              </SplitText>
             </h1>
             <p className="hero-lede hero-anim hero-d4">
               从折角处，继续读下去 — 上传你的教材与笔记，AI 自动生成专属复习题库。
@@ -272,9 +319,15 @@ const Dashboard = () => {
       )}
 
       {/* 夜航星图主视觉 */}
-      <section className="hero-nocturne hero-anim hero-d1 mb-10">
+      <section
+        className="hero-nocturne hero-anim hero-d1 mb-10"
+        onPointerMove={handleHeroPointer}
+        onPointerLeave={handleHeroLeave}
+      >
         <div className="hero-art" aria-hidden="true" />
         <div className="hero-scrim" aria-hidden="true" />
+        <div className="hero-spotlight" aria-hidden="true" />
+        <HeroMotes />
         <div className="hero-orbit" aria-hidden="true">
           <OrbitArt className="h-full w-full" />
         </div>
@@ -290,20 +343,22 @@ const Dashboard = () => {
           <p className="hero-kicker hero-anim hero-d2">
             {isDemo ? 'Sample data · 示例数据' : 'Welcome back · 欢迎回来'}
           </p>
-          <h1 className="hero-headline hero-anim hero-d3">
-            {isDemo ? (
-              <>
-                正在翻看
-                <span className="hero-headline-gold">示例数据</span>
-                <span className="hero-headline-period">.</span>
-              </>
-            ) : (
-              <>
-                你好，
-                <span className="hero-headline-gold">欢迎回来</span>
-                <span className="hero-headline-period">.</span>
-              </>
-            )}
+          <h1 className="hero-headline hero-split">
+            <SplitText baseDelay={0.32} step={0.045}>
+              {isDemo ? (
+                <>
+                  正在翻看
+                  <span className="hero-headline-gold">示例数据</span>
+                  <span className="hero-headline-period">.</span>
+                </>
+              ) : (
+                <>
+                  你好，
+                  <span className="hero-headline-gold">欢迎回来</span>
+                  <span className="hero-headline-period">.</span>
+                </>
+              )}
+            </SplitText>
           </h1>
           <p className="hero-lede hero-anim hero-d4">
             从折角处，继续读下去 — 上传教材 / 笔记，AI 自动生成专属复习题库。

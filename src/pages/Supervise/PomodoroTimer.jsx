@@ -142,7 +142,7 @@ const PomodoroTimer = ({ onFocusComplete }) => {
   const bgRingColor = isFocusMode ? '#232d4a' : '#1c2338';
 
   return (
-    <div className="flex flex-col items-center w-full relative">
+    <div className={`pomodoro flex flex-col items-center w-full relative ${isRunning ? 'is-running' : ''} ${isFocusMode ? 'is-focus' : 'is-break'}`}>
       {/* 模式标签 - 金色 / 灰色对比 */}
       <div className="flex items-center gap-2.5 mb-8">
         <span
@@ -164,7 +164,8 @@ const PomodoroTimer = ({ onFocusComplete }) => {
       </div>
 
       {/* 圆形进度环 + 时间显示 */}
-      <div className="relative w-[260px] h-[260px] sm:w-[300px] sm:h-[300px] lg:w-[320px] lg:h-[320px] mb-10">
+      <div className="pomodoro-ring relative w-[260px] h-[260px] sm:w-[300px] sm:h-[300px] lg:w-[320px] lg:h-[320px] mb-10">
+        <span className="pomodoro-orbit" aria-hidden="true" />
         <svg className="w-full h-full transform -rotate-90" viewBox="0 0 280 280">
           {/* 背景圆环 */}
           <circle
@@ -174,6 +175,7 @@ const PomodoroTimer = ({ onFocusComplete }) => {
             fill="none"
             stroke={bgRingColor}
             strokeWidth="4"
+            className="pomodoro-track"
           />
           {/* 进度圆环 - 专注时金色，休息时灰色 */}
           <circle
@@ -187,6 +189,7 @@ const PomodoroTimer = ({ onFocusComplete }) => {
             strokeLinecap="round"
             strokeDasharray={circumference}
             strokeDashoffset={targetOffset}
+            className="pomodoro-progress"
             style={{ filter: isFocusMode ? 'drop-shadow(0 0 10px rgba(230, 195, 122, 0.35))' : 'drop-shadow(0 0 10px rgba(159, 180, 200, 0.28))' }}
           />
         </svg>
@@ -223,7 +226,7 @@ const PomodoroTimer = ({ onFocusComplete }) => {
         <button
           onClick={handleStartPause}
           aria-label={isRunning ? '暂停' : '开始'}
-          className="w-16 h-16 rounded-full bg-primary text-accent-light flex items-center justify-center hover:bg-secondary transition-all duration-200 active:scale-95 cursor-pointer shadow-md hover:shadow-lg"
+          className="pomodoro-main-btn w-16 h-16 rounded-full bg-primary text-accent-light flex items-center justify-center hover:bg-secondary transition-all duration-200 active:scale-95 cursor-pointer shadow-md hover:shadow-lg"
         >
           {isRunning ? (
             <Pause className="w-6 h-6" fill="currentColor" strokeWidth={1.5} />

@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Upload, X, FileText, FileSpreadsheet, Presentation, File, FileQuestion, Check, AlertCircle, Loader2, RotateCcw, Info } from 'lucide-react';
 import Button from '../../components/ui/Button';
@@ -48,6 +48,37 @@ const FileUploader = ({ files, setFiles, onUseSampleQuestions, onParsed }) => {
   // 记录每个文件的解析状态：{ [fileId]: { status, progress, message, error, showLink } }
   const [parseStatus, setParseStatus] = useState({});
   const fileInputRef = useRef(null);
+  const dropzoneRef = useRef(null);
+
+  // 拖拽区的柔光随指针位置移动，并做一点丝滑的透视倾斜
+  useEffect(() => {
+    const node = dropzoneRef.current;
+    if (!node) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+
+    const onMove = (e) => {
+      const rect = node.getBoundingClientRect();
+      const rx = (e.clientX - rect.left) / rect.width - 0.5;
+      const ry = (e.clientY - rect.top) / rect.height - 0.5;
+      node.style.setProperty('--ux', `${(rx + 0.5) * 100}%`);
+      node.style.setProperty('--uy', `${(ry + 0.5) * 100}%`);
+      node.style.setProperty('--urot-x', `${(ry * -2.2).toFixed(2)}deg`);
+      node.style.setProperty('--urot-y', `${(rx * 2.4).toFixed(2)}deg`);
+    };
+    const onLeave = () => {
+      node.style.setProperty('--ux', '50%');
+      node.style.setProperty('--uy', '50%');
+      node.style.setProperty('--urot-x', '0deg');
+      node.style.setProperty('--urot-y', '0deg');
+    };
+
+    node.addEventListener('pointermove', onMove);
+    node.addEventListener('pointerleave', onLeave);
+    return () => {
+      node.removeEventListener('pointermove', onMove);
+      node.removeEventListener('pointerleave', onLeave);
+    };
+  }, []);
 
   const getFileIcon = (file) => {
     const ext = file.name.split('.').pop().toLowerCase();
@@ -296,11 +327,12 @@ const FileUploader = ({ files, setFiles, onUseSampleQuestions, onParsed }) => {
 
       {/* 拖拽上传区 - 编辑式留白 */}
       <div
+        ref={dropzoneRef}
         onDrop={handleDrop}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onClick={() => fileInputRef.current?.click()}
-        className={`relative border border-dashed rounded-2xl min-h-[200px] h-auto sm:h-56 flex items-center justify-center text-center cursor-pointer transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        className={`upload-dropzone ${isDragging ? 'is-dragging' : ''} relative border border-dashed rounded-2xl min-h-[200px] h-auto sm:h-56 flex items-center justify-center text-center cursor-pointer transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
           isDragging
             ? 'border-accent bg-accent/5 shadow-gold'
             : 'border-gray-300 hover:border-gray-900 hover:bg-gray-50/40'
@@ -315,7 +347,7 @@ const FileUploader = ({ files, setFiles, onUseSampleQuestions, onParsed }) => {
           className="hidden"
         />
         <div className="flex flex-col items-center gap-5">
-          <div className={`w-16 h-16 rounded-2xl flex items-center justify-center transition-colors duration-300 border ${
+          <div className={`upload-icon w-16 h-16 rounded-2xl flex items-center justify-center transition-colors duration-300 border ${
             isDragging
               ? 'bg-accent border-accent shadow-gold'
               : 'bg-gray-50 border-gray-200'
@@ -360,7 +392,7 @@ const FileUploader = ({ files, setFiles, onUseSampleQuestions, onParsed }) => {
             const FileIcon = getFileIcon(file);
             const status = parseStatus[file.id];
             return (
-              <div key={file.id} className="bg-white rounded-xl p-4 border border-gray-200/80 hover:border-gray-300 transition-colors duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]">
+              <div key={file.id} className="upload-file-row bg-white rounded-xl p-4 border border-gray-200/80 hover:border-gray-300 transition-colors duration-200 ease-[cubic-bezier(0.16,1,0.3,1)]">
                 <div className="flex items-center gap-4">
                   {/* 大号衬线编号 */}
                   <div className="flex-shrink-0 w-10 text-right">

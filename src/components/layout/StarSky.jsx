@@ -63,9 +63,9 @@ const StarSky = () => {
     const el = rootRef.current;
     if (!el) return undefined;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    if (!window.matchMedia('(hover: hover)').matches) return undefined;
 
     let raf = 0;
+    let scrollRaf = 0;
     let px = 0;
     let py = 0;
 
@@ -81,15 +81,36 @@ const StarSky = () => {
       if (!raf) raf = requestAnimationFrame(apply);
     };
 
-    window.addEventListener('pointermove', onMove, { passive: true });
+    // 滚动时星座与远星缓缓下坠，产生纵向的景深
+    const onScroll = () => {
+      if (scrollRaf) return;
+      scrollRaf = requestAnimationFrame(() => {
+        scrollRaf = 0;
+        const shift = Math.min(window.scrollY * 0.045, 68);
+        el.style.setProperty('--sky-scroll', `${(-shift).toFixed(1)}px`);
+      });
+    };
+
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (finePointer) window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
     return () => {
-      window.removeEventListener('pointermove', onMove);
+      if (finePointer) window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('scroll', onScroll);
       if (raf) cancelAnimationFrame(raf);
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
     };
   }, []);
 
   return (
     <div className="star-sky" ref={rootRef} aria-hidden="true">
+      <div className="sky-wheel">
+        <span />
+        <span />
+        <span />
+      </div>
+
       <div className="ambient-aura">
         <span className="aura aura-a" />
         <span className="aura aura-b" />
@@ -165,6 +186,7 @@ const StarSky = () => {
       <span className="sky-shoot" />
       <span className="sky-shoot" />
       <span className="sky-shoot is-third" />
+      <span className="sky-shoot is-fourth" />
       <div className="sky-grain" />
     </div>
   );

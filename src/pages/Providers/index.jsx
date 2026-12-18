@@ -4,7 +4,6 @@ import {
   ArrowRight,
   BookOpen,
   ChevronDown,
-  ChevronUp,
   ExternalLink,
   Gift,
   Globe,
@@ -18,7 +17,9 @@ import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import SectionTitle from '../../components/ui/SectionTitle';
 import Reveal from '../../components/ui/Reveal';
+import SplitText from '../../components/ui/SplitText';
 import usePageTitle from '../../hooks/usePageTitle';
+import useCountUp from '../../hooks/useCountUp';
 import { aiProviders } from '../../config/aiProviders';
 
 const DATA_CHECKED_AT = '2026-12-16';
@@ -52,6 +53,11 @@ function Badge({ children, tone = 'neutral', title }) {
       {children}
     </span>
   );
+}
+
+function ProviderStatValue({ value }) {
+  const display = useCountUp(value, { duration: 1000 });
+  return <span className="provider-stat-value">{display}</span>;
 }
 
 /**
@@ -124,7 +130,9 @@ const Providers = () => {
             Providers · 服务商
           </div>
           <h1 className="mb-4">
-            选一位同行的 AI<span className="text-[#e6cf9a]">.</span>
+            <SplitText baseDelay={0.16} step={0.04}>
+              选一位同行的 AI<span className="text-[#e6cf9a]">.</span>
+            </SplitText>
           </h1>
           <p className="page-hero-lede">
             这里列出「折角」内置的全部 AI 服务商：直营平台与聚合平台共 {stats.providers} 家、
@@ -154,7 +162,7 @@ const Providers = () => {
               </p>
               <p className="flex items-baseline gap-1.5">
                 <span className="font-serif text-3xl font-bold leading-none tabular-nums text-[#f6e8c8]">
-                  {item.value}
+                  <ProviderStatValue value={item.value} />
                 </span>
                 <span className="font-mono text-xs text-[#aebadb]/60">{item.unit}</span>
               </p>
@@ -241,7 +249,7 @@ const Providers = () => {
               const freeModels = models.filter((m) => m.isFree).length;
               return (
                 <Reveal key={provider.id} delay={(idx % 3) * 80}>
-                  <Card hover tilt className="provider-card flex h-full flex-col p-5" elevated>
+                  <Card hover tilt className={`provider-card ${expanded ? 'is-open' : ''} flex h-full flex-col p-5`} elevated>
                     {/* 卡片头部 */}
                     <div className="mb-4 flex items-start justify-between gap-3">
                       <div className="flex min-w-0 items-center gap-3">
@@ -315,14 +323,18 @@ const Providers = () => {
                       className="provider-expand mb-4"
                       aria-expanded={expanded}
                     >
-                      {expanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+                      <ChevronDown className="provider-chevron h-3.5 w-3.5" />
                       {expanded ? '收起模型清单' : '查看模型清单'}
                     </button>
 
                     {expanded && (
                       <ul className="provider-model-list mb-4">
-                        {models.map((model) => (
-                          <li key={model.id} className="provider-model-item">
+                        {models.map((model, modelIndex) => (
+                          <li
+                            key={model.id}
+                            className="provider-model-item"
+                            style={{ '--mi': modelIndex }}
+                          >
                             <div className="mb-1 flex flex-wrap items-center gap-2">
                               <span className="font-serif text-[13px] tracking-[0.03em] text-[#f4ede0]">{model.name}</span>
                               {model.isFree && <Badge tone="green">免费</Badge>}

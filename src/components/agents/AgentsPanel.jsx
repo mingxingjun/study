@@ -43,11 +43,13 @@ const AgentsPanel = ({ agents, className = '', compact = false }) => {
           <Reveal key={agent.id} delay={index * 90}>
             <Card
               hover
-              className={`agent-card group h-full cursor-pointer p-5`}
+              className="agent-card group h-full cursor-pointer p-5"
               onClick={() => toggleExpand(agent.id)}
               role="button"
               tabIndex={0}
               aria-expanded={isExpanded}
+              data-expanded={isExpanded || undefined}
+              data-status={agent.status}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();
@@ -55,8 +57,12 @@ const AgentsPanel = ({ agents, className = '', compact = false }) => {
                 }
               }}
             >
+              <span className="agent-corner agent-corner-tl" aria-hidden="true" />
+              <span className="agent-corner agent-corner-br" aria-hidden="true" />
               <div className="flex items-start gap-3">
-                <AgentAvatar agent={agent} size="md" className="flex-shrink-0" />
+                <span className="agent-avatar-wrap flex-shrink-0">
+                  <AgentAvatar agent={agent} size="md" />
+                </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="truncate font-serif text-[18px] tracking-[0.06em] text-[#f4ede0]">{agent.name}</h3>
@@ -71,7 +77,7 @@ const AgentsPanel = ({ agents, className = '', compact = false }) => {
                   <p className="mt-1 line-clamp-1 text-xs text-[#aebadb]/55">{agent.description}</p>
 
                   {!isExpanded && (
-                    <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-[#d5dcf0]/80">
+                    <p className="agent-line mt-3 line-clamp-2 text-sm leading-relaxed text-[#d5dcf0]/80">
                       {latestMessage.isTyping ? (
                         <span className="text-[#e3cd9c]/55">正在输入...</span>
                       ) : (

@@ -25,14 +25,14 @@ const QuizResult = ({
 
   return (
     <Card
-      className="mt-6 p-6 sm:p-8 scale-in"
+      className={`quiz-result ${isCorrect ? 'is-correct' : 'is-wrong'} mt-6 p-6 sm:p-8 scale-in`}
       style={{ borderLeftWidth: '2px', borderLeftColor: isCorrect ? '#4f9d86' : '#c46a78' }}
       elevated
     >
       <div className="flex items-start gap-5">
         {/* 状态徽标 - 正确墨绿实底 / 错误酒红描边 */}
         <div
-          className={`flex items-center justify-center w-12 h-12 rounded-xl flex-shrink-0 transition-colors ${
+          className={`result-badge flex items-center justify-center w-12 h-12 rounded-xl flex-shrink-0 transition-colors ${
             isCorrect
               ? 'bg-[#2f6b5f] shadow-gold'
               : 'bg-white border-2 border-[#b96474]'
@@ -107,7 +107,7 @@ const QuizResult = ({
           </button>
 
           {showExplanation && (
-            <div className="mt-4 p-5 bg-gray-50/60 rounded-xl border border-gray-100 text-gray-700 leading-relaxed text-sm scale-in">
+            <div className="result-explanation mt-4 p-5 bg-gray-50/60 rounded-xl border border-gray-100 text-gray-700 leading-relaxed text-sm scale-in">
               {explanation}
             </div>
           )}

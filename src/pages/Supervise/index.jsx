@@ -10,6 +10,7 @@ import StreakDisplay from './StreakDisplay';
 import AgentMessage from '../../components/agents/AgentMessage';
 import Card from '../../components/ui/Card';
 import SectionTitle from '../../components/ui/SectionTitle';
+import SplitText from '../../components/ui/SplitText';
 import useStaggerAnimation from '../../hooks/useStaggerAnimation';
 
 const Supervise = () => {
@@ -55,7 +56,9 @@ const Supervise = () => {
           Focus · Check-in · Stats
         </p>
         <h1 className="mb-3 text-primary">
-          督学中心<span className="text-accent">.</span>
+          <SplitText baseDelay={0.1} step={0.035}>
+            督学中心<span className="text-accent">.</span>
+          </SplitText>
         </h1>
         <p className="max-w-2xl text-base leading-relaxed text-gray-500">
           专注学习，劳逸结合。在这里管理你的番茄钟、每日打卡与学习数据。

@@ -16,7 +16,7 @@ import useCountUp from '../../hooks/useCountUp';
 const StatCell = ({ icon, label, value, valueClass, bgClass }) => {
   const animated = useCountUp(value, { duration: 1500 });
   return (
-    <div className={`p-6 ${bgClass} text-center`}>
+    <div className={`summary-cell p-6 ${bgClass} text-center`}>
       <div className="flex items-center justify-center gap-2 text-gray-400 mb-3">
         {icon}
         <span className="text-[11px] font-mono uppercase tracking-[0.2em]">{label}</span>
@@ -78,8 +78,24 @@ const QuizSummary = ({
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (animatedAccuracy / 100) * circumference;
 
+  const celebrate = accuracy >= 70;
+
   return (
-    <Card className="p-8 sm:p-12 card-hover" elevated>
+    <Card className={`quiz-summary ${celebrate ? 'is-great' : ''} relative overflow-hidden p-8 sm:p-12 card-hover`} elevated>
+      {/* 结算星屑：正确率不错时更密一些，像一场安静的礼花 */}
+      <div className="summary-sparkles" aria-hidden="true">
+        {Array.from({ length: celebrate ? 22 : 12 }).map((_, i) => (
+          <i
+            key={i}
+            style={{
+              '--sx': `${(i * 47 + 5) % 96}%`,
+              '--sy': `${(i * 31 + 4) % 72}%`,
+              '--sd': `${(i % 7) * 0.36}s`,
+              '--ss': `${4 + (i % 4) * 2}px`
+            }}
+          />
+        ))}
+      </div>
       {/* 页面层已有「练习结果」标题，这里只保留 mono 标签与说明，避免重复大标题 */}
       <div className="mb-10 stagger-1">
         <p className="text-[11px] font-mono text-gray-400 uppercase tracking-[0.25em] mb-3">
@@ -89,7 +105,8 @@ const QuizSummary = ({
       </div>
 
       {/* 环形正确率 - 衬线大数字 + 金色描边（数字与圆环同步滚动） */}
-      <div className="relative inline-block mb-10 stagger-2">
+      <div className="summary-ring relative inline-block mb-10 stagger-2">
+        <span className="summary-orbit" aria-hidden="true" />
         <svg width="160" height="160" className="transform -rotate-90">
           <circle
             cx="80"
@@ -156,7 +173,7 @@ const QuizSummary = ({
       </div>
 
       {/* 鼓励语 - 编辑式引文 */}
-      <div className="p-5 bg-gray-50/60 rounded-xl mb-8 border border-gray-100 stagger-4">
+      <div className="summary-quote p-5 bg-gray-50/60 rounded-xl mb-8 border border-gray-100 stagger-4">
         <p className="text-gray-700 leading-relaxed text-sm">{getEncouragement()}</p>
       </div>
 

@@ -13,6 +13,7 @@ import { buildImageKey, saveImage, deleteImage, isImageKey } from '../../service
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import SectionTitle from '../../components/ui/SectionTitle';
+import SplitText from '../../components/ui/SplitText';
 import QuestionImage from '../../components/ui/QuestionImage';
 import MathRenderer from '../../components/MathRenderer';
 import FormulaInput from '../../components/FormulaInput';
@@ -708,7 +709,9 @@ const QuestionBank = () => {
               Question Library
             </p>
             <h1 className="mb-3 text-primary">
-              题库管理<span className="text-accent">.</span>
+              <SplitText baseDelay={0.1} step={0.035}>
+                题库管理<span className="text-accent">.</span>
+              </SplitText>
             </h1>
             <p className="max-w-2xl text-base leading-relaxed text-gray-500">
               按文档管理题库，支持搜索、编辑、手动添加和 AI 出题

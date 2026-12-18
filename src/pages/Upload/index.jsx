@@ -12,6 +12,7 @@ import { sampleQuestions } from '../../mock/questions';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
 import SectionTitle from '../../components/ui/SectionTitle';
+import SplitText from '../../components/ui/SplitText';
 import FileUploader from './FileUploader';
 import ParsingProcess from './ParsingProcess';
 import ParseReview from './ParseReview';
@@ -470,8 +471,10 @@ const Upload = () => {
             上传与解析 · UPLOAD
           </p>
           <h1 className="mb-3 text-primary">
-            上传资料，生成
-            <span className="text-accent">专属题库</span>
+            <SplitText baseDelay={0.1} step={0.035}>
+              上传资料，生成
+              <span className="text-accent">专属题库</span>
+            </SplitText>
           </h1>
           <p className="max-w-2xl text-base leading-relaxed text-gray-500">
             上传学习资料，AI 将为你生成专属复习计划与智能题库。

@@ -16,6 +16,12 @@ function RouteProgress() {
   return <div key={pathname} className="route-progress" aria-hidden="true" />;
 }
 
+/** 切页时横贯屏幕的金色扫光：像翻过一页时掠过纸面的光 */
+function RouteSweep() {
+  const { pathname } = useLocation();
+  return <span key={pathname} className="route-sweep" aria-hidden="true" />;
+}
+
 /**
  * 滚动位置管理
  * 前进/切页 → 回到顶部；浏览器后退 → 还原原来的滚动位置。
@@ -131,14 +137,17 @@ function App() {
     prefetchRoutesIdle(['/quiz', '/upload']);
   }, []);
 
-  // 全站指针环境：鼠标聚光 + 卡片聚光（一处监听，节流到 rAF）
+  // 全站指针环境：鼠标聚光 + 卡片/头图聚光 + 拖尾星芒 + 点击涟漪
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    if (!window.matchMedia('(hover: hover)').matches) return undefined;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (reduced) return undefined;
 
     let raf = 0;
     let nx = window.innerWidth * 0.5;
     let ny = window.innerHeight * 0.35;
+    let sx = nx;
+    let sy = ny;
     let card = null;
 
     const apply = () => {
@@ -151,18 +160,61 @@ function App() {
         card.style.setProperty('--mx', `${nx - rect.left}px`);
         card.style.setProperty('--my', `${ny - rect.top}px`);
       }
+      if (finePointer) {
+        // 拖尾星芒用弹性趋近，不直接跟随指针，留一点“星辰会追过来”的延迟
+        sx += (nx - sx) * 0.2;
+        sy += (ny - sy) * 0.2;
+        root.style.setProperty('--cursor-x', `${sx.toFixed(1)}px`);
+        root.style.setProperty('--cursor-y', `${sy.toFixed(1)}px`);
+        if (Math.abs(nx - sx) + Math.abs(ny - sy) > 0.4) {
+          raf = requestAnimationFrame(apply);
+        }
+      }
     };
 
     const onMove = (e) => {
+      if (e.pointerType === 'touch') return;
       nx = e.clientX;
       ny = e.clientY;
-      card = e.target instanceof Element ? e.target.closest('.paper-card') : null;
+      card = e.target instanceof Element ? e.target.closest('.paper-card, .hero-nocturne, .page-hero') : null;
       if (!raf) raf = requestAnimationFrame(apply);
     };
 
+    // 点击可交互元素时：一圈扩散涟漪 + 六粒四散的金色星屑
+    const onDown = (e) => {
+      if (!(e.target instanceof Element)) return;
+      const target = e.target.closest('button, a, [role="button"], .paper-card, .option-in, summary');
+      if (!target || target.disabled) return;
+
+      const ripple = document.createElement('span');
+      ripple.className = 'click-ripple';
+      ripple.style.left = `${e.clientX}px`;
+      ripple.style.top = `${e.clientY}px`;
+      document.body.appendChild(ripple);
+      window.setTimeout(() => ripple.remove(), 700);
+
+      if (e.pointerType === 'touch') return;
+      const burst = document.createElement('span');
+      burst.className = 'click-burst';
+      burst.style.left = `${e.clientX}px`;
+      burst.style.top = `${e.clientY}px`;
+      for (let i = 0; i < 6; i += 1) {
+        const spark = document.createElement('i');
+        spark.className = 'click-spark';
+        spark.style.setProperty('--a', `${i * 60 + (Math.random() * 24 - 12)}deg`);
+        spark.style.setProperty('--r', `${16 + Math.random() * 16}px`);
+        spark.style.animationDelay = `${i * 14}ms`;
+        burst.appendChild(spark);
+      }
+      document.body.appendChild(burst);
+      window.setTimeout(() => burst.remove(), 900);
+    };
+
     window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointerdown', onDown, { passive: true });
     return () => {
       window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerdown', onDown);
       if (raf) cancelAnimationFrame(raf);
     };
   }, []);
@@ -173,8 +225,10 @@ function App() {
       <div className="min-h-screen bg-transparent">
         <StarSky />
         <div className="cursor-glow" aria-hidden="true" />
+        <div className="cursor-star" aria-hidden="true" />
         <a href="#main" className="skip-link">跳到主要内容</a>
         <RouteProgress />
+        <RouteSweep />
         <Navbar />
         <div className="relative z-10">
           <ErrorBoundary>

@@ -58,21 +58,42 @@ const Navbar = () => {
     const el = headerRef.current;
     if (!el) return undefined;
 
-    const onScroll = () => {
+    let lastY = window.scrollY;
+    let ticking = false;
+
+    const update = () => {
+      ticking = false;
+      const y = window.scrollY;
       const max = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-      el.classList.toggle('is-scrolled', window.scrollY > 10);
+      const progress = max > 0 ? Math.min(1, Math.max(0, y / max)) : 0;
+      el.classList.toggle('is-scrolled', y > 10);
       el.style.setProperty('--scroll-progress', progress.toFixed(4));
+
+      // 向下阅读时收起头栏，向上回望或接近页首时重新浮现
+      if (isMenuOpen || y < 90) {
+        el.classList.remove('is-hidden');
+      } else if (y > lastY + 6 && y > 140) {
+        el.classList.add('is-hidden');
+      } else if (y < lastY - 5) {
+        el.classList.remove('is-hidden');
+      }
+      lastY = y;
     };
 
-    onScroll();
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    };
+
+    update();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
     return () => {
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
     };
-  }, []);
+  }, [isMenuOpen, location.pathname]);
 
   useEffect(() => {
     if (!isMenuOpen) return undefined;

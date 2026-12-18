@@ -1,6 +1,7 @@
 import { useNavigate, useLocation } from 'react-router-dom';
 import { ArrowLeft, Home } from 'lucide-react';
 import Button from '../components/ui/Button';
+import SplitText from '../components/ui/SplitText';
 import usePageTitle from '../hooks/usePageTitle';
 
 /**
@@ -21,7 +22,9 @@ const NotFound = () => {
 
       <div className="flex flex-wrap items-end gap-x-6 gap-y-4">
         <h1 className="leading-[0.82] tracking-[-0.05em]">
-          4<span className="text-accent">0</span>4
+          <SplitText baseDelay={0.08} step={0.07} charDuration={1.1}>
+            4<span className="text-accent">0</span>4
+          </SplitText>
         </h1>
         <div className="mb-2 max-w-md">
           <h2 className="mb-2 text-2xl text-primary">这个页面不存在</h2>

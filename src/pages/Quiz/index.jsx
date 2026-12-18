@@ -11,6 +11,7 @@ import { gradeAnswer, isAIConfigured } from '../../services/aiService';
 import { quizExplainerPrompt } from '../../config/agentPrompts';
 import Button from '../../components/ui/Button';
 import Card from '../../components/ui/Card';
+import SplitText from '../../components/ui/SplitText';
 import QuestionCard from './QuestionCard';
 import QuizResult from './QuizResult';
 import QuizProgress from './QuizProgress';
@@ -457,7 +458,9 @@ const Quiz = () => {
         <div className="mb-14 stagger-1">
           <p className="mb-3 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-gray-400"><span className="h-1.5 w-1.5 bg-accent" />Result · 练习结果</p>
           <h1 className="text-4xl md:text-5xl text-primary mb-3" style={{ fontWeight: 400, lineHeight: 1.1 }}>
-            练习结果<span className="text-accent-dark">.</span>
+            <SplitText baseDelay={0.1} step={0.04}>
+              练习结果<span className="text-accent-dark">.</span>
+            </SplitText>
           </h1>
           <p className="text-gray-500 text-base">查看本次练习的表现</p>
         </div>
@@ -531,7 +534,9 @@ const Quiz = () => {
       <div className="mb-12 stagger-1">
         <p className="mb-3 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-gray-400"><span className="h-1.5 w-1.5 bg-accent" />Quiz · 刷题训练</p>
         <h1 className="text-4xl md:text-5xl text-primary mb-3" style={{ fontWeight: 400, lineHeight: 1.1 }}>
-          开始刷题<span className="text-accent-dark">.</span>
+          <SplitText baseDelay={0.1} step={0.04}>
+            开始刷题<span className="text-accent-dark">.</span>
+          </SplitText>
         </h1>
         <p className="text-gray-500 text-base">认真作答，AI 助教会帮你分析错题</p>
       </div>
@@ -629,6 +634,7 @@ const Quiz = () => {
 
       <div className="mt-8 stagger-4">
         <QuestionCard
+          key={`${currentQuestion.id || 'question'}-${currentIndex}`}
           question={currentQuestion}
           questionNumber={currentIndex + 1}
           selectedAnswer={selectedAnswer}
